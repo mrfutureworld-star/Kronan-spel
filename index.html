@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bimi Björn – 120 Lek & Lär Spel (2–5 år)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: linear-gradient(180deg, #C7E7FF 0%, #EAF7FF 52%, #D4F4C4 100%);
+            height: 100dvh;
+            width: 100vw;
+            touch-action: manipulation;
+        }
+
+        /* Maskot & Värld-animationer */
+        @keyframes waveArm {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-28deg); }
+            50% { transform: rotate(12deg); }
+            75% { transform: rotate(-22deg); }
+        }
+
+        @keyframes bearBounce {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            50% { transform: translateY(-6px) scaleY(1.03); }
+        }
+
+        @keyframes bearBlink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+
+        @keyframes floatCloud {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(20px); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.25); opacity: 0; }
+            70% { transform: scale(1.12); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes wobbleError {
+            0%, 100% { transform: translateX(0) rotate(0); }
+            25% { transform: translateX(-10px) rotate(-5deg); }
+            75% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75); }
+            50% { transform: scale(1.07); box-shadow: 0 0 0 12px rgba(250, 204, 21, 0); }
+        }
+
+        @keyframes floatBalloon {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-10px) rotate(3deg); }
+        }
+
+        .bear-wave {
+            transform-origin: 32px 62px;
+            animation: waveArm 1.8s ease-in-out infinite;
+        }
+
+        .bear-idle {
+            transform-origin: bottom center;
+            animation: bearBounce 2.2s ease-in-out infinite;
+        }
+
+        .bear-eye {
+            transform-origin: center 48px;
+            animation: bearBlink 4.2s infinite;
+        }
+
+        .cloud-drift {
+            animation: floatCloud 6s ease-in-out infinite;
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .animate-wobble {
+            animation: wobbleError 0.4s ease-in-out;
+        }
+
+        .animate-pulse-glow {
+            animation: pulseGlow 1.3s ease-in-out infinite;
+        }
+
+        .balloon-bob {
+            animation: floatBalloon 2.4s ease-in-out infinite;
+        }
+
+        /* 3D-knappar i Bimi Boo-stil */
+        .bimi-card {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.14), 0 10px 18px rgba(0, 0, 0, 0.09);
+        }
+
+        .bimi-card:active {
+            transform: translateY(4px) scale(0.97);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.14), 0 4px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        /* Dragelement */
+        .draggable-piece {
+            touch-action: none;
+            cursor: grab;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            will-change: transform;
+        }
+
+        .draggable-piece.dragging {
+            cursor: grabbing;
+            z-index: 120 !important;
+            transform: scale(1.18) !important;
+            transition: none;
+            filter: drop-shadow(0 16px 18px rgba(0,0,0,0.28));
+        }
+
+        /* Föräldralås progress ring */
+        .progress-ring__circle {
+            transition: stroke-dashoffset 0.04s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Flygande partiklar (stjärnor, konfetti) */
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 250;
+            animation: particleFly 1.1s ease-out forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(0.5) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(var(--rot));
+            }
+        }
+
+        .games-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .games-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.35);
+            border-radius: 9999px;
+        }
+        .games-scroll::-webkit-scrollbar-thumb {
+            background: rgba(245, 158, 11, 0.55);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between select-none">
+
+    <!-- Dekorativ 2D-vektorbakgrund -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-6 -right-6 w-28 h-28 sm:w-36 sm:h-36 opacity-90">
+            <svg viewBox="0 0 120 120" class="w-full h-full">
+                <circle cx="60" cy="60" r="36" fill="#FDE047" stroke="#FACC15" stroke-width="4"/>
+                <circle cx="48" cy="54" r="3.5" fill="#854D0E"/>
+                <circle cx="72" cy="54" r="3.5" fill="#854D0E"/>
+                <path d="M50 66 Q60 76 70 66" fill="none" stroke="#854D0E" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <div class="absolute top-12 left-4 text-5xl sm:text-6xl opacity-80 cloud-drift">☁️</div>
+        <div class="absolute top-24 right-20 text-4xl sm:text-5xl opacity-70 cloud-drift" style="animation-delay: -2.5s;">☁️</div>
+        <svg viewBox="0 0 1440 220" preserveAspectRatio="none" class="absolute bottom-0 left-0 w-full h-24 sm:h-32">
+            <path d="M0,90 Q360,10 720,100 T1440,60 L1440,220 L0,220 Z" fill="#A3E635" opacity="0.6"/>
+            <path d="M0,130 Q480,190 960,110 T1440,140 L1440,220 L0,220 Z" fill="#84CC16" opacity="0.8"/>
+        </svg>
+    </div>
+
+    <!-- TOPP-PANEL: Föräldralås Hem-knapp, Tillbaka till nivåer, Speltitel, Stjärnor & Ljud -->
+    <header class="relative z-40 flex items-center justify-between px-3 py-2 sm:px-6 shrink-0">
+        <!-- Vänster kontroller -->
+        <div class="flex items-center gap-2">
+            <!-- Föräldralås Hem-knapp (Håll inne 1,2 sekunder) -->
+            <div id="home-lock-wrapper" class="hidden items-center gap-1.5">
+                <button id="home-lock-btn"
+                    aria-label="Håll inne i 1,2 sekunder för att gå till startskärmen"
+                    class="relative w-13 h-13 sm:w-15 sm:h-15 bg-white rounded-full shadow-lg border-4 border-amber-400 flex items-center justify-center active:scale-95 transition-transform">
+                    <svg class="absolute inset-0 w-full h-full" viewBox="0 0 64 64">
+                        <circle class="text-amber-100" stroke-width="6" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32"/>
+                        <circle id="lock-ring-progress" class="progress-ring__circle text-amber-500" stroke-width="6" stroke-dasharray="163.36" stroke-dashoffset="163.36" stroke-linecap="round" stroke="currentColor" fill="transparent" r="26" cx="32" cy="32"/>
+                    </svg>
+                    <span class="text-xl sm:text-2xl pointer-events-none">🏠</span>
+                </button>
+                <span id="lock-hint-badge" class="hidden md:inline-block bg-white/95 text-amber-900 text-xs font-bold px-2.5 py-1 rounded-full shadow border-2 border-amber-300">
+                    Håll inne 🔒
+                </span>
+            </div>
+
+            <!-- Snabbknapp tillbaka till spelets 10 underspel (visas inuti spel) -->
+            <button id="back-to-levels-btn" onclick="openSubmenuForCurrentGame()"
+                aria-label="Välj annat underspel"
+                class="hidden w-13 h-13 sm:w-15 sm:h-15 bg-white rounded-full shadow-lg border-4 border-emerald-400 items-center justify-center text-2xl active:scale-95 transition-transform">
+                🗂️
+            </button>
+
+            <!-- Titelbricka på startskärmen -->
+            <div id="start-brand-badge" class="flex items-center gap-2 bg-white/95 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full shadow-md border-3 border-amber-300">
+                <span class="text-2xl">🐻</span>
+                <span class="font-bold text-amber-900 text-base sm:text-xl tracking-wide">Bimi Björn • 120 Lekar</span>
+            </div>
+        </div>
+
+        <!-- Mitten: Aktivt spelnamn -->
+        <div id="active-game-badge" class="hidden items-center gap-1.5 bg-white/95 px-3 py-1.5 rounded-full shadow-md border-3 border-sky-300 max-w-[42vw]">
+            <span id="active-game-num" class="bg-amber-400 text-amber-950 font-bold text-xs sm:text-sm px-2 py-0.5 rounded-full shrink-0">1/10</span>
+            <span id="active-game-title" class="font-bold text-slate-800 text-xs sm:text-base truncate">Pussel-världen</span>
+        </div>
+
+        <!-- Höger: Stjärnräknare + Ljudknapp -->
+        <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1 bg-white/95 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full shadow-md border-3 border-yellow-300">
+                <span class="text-xl sm:text-2xl">⭐</span>
+                <span id="star-counter" class="font-bold text-base sm:text-xl text-amber-700">0/120</span>
+            </div>
+            <button id="audio-toggle-btn"
+                aria-label="Ljud på eller av"
+                class="w-13 h-13 sm:w-15 sm:h-15 bg-white rounded-full shadow-lg border-4 border-sky-400 flex items-center justify-center text-2xl active:scale-95 transition-transform">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- HUVUDYTA -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-between w-full max-w-5xl mx-auto px-3 sm:px-6 pb-3 overflow-hidden">
+
+        <!-- =========================================================
+             VY 0: STARTSKÄRM MED VINKANDE BJÖRN & 12 HUVUDSPEL
+             ========================================================= -->
+        <section id="screen-home" class="w-full h-full flex flex-col justify-between overflow-hidden">
+            <!-- Vinkande Bimi Björn + Pratbubbla -->
+            <div class="flex items-center justify-center gap-3 sm:gap-5 py-1 shrink-0">
+                <button onclick="greetFromMascot()" class="relative w-20 h-20 sm:w-26 sm:h-26 shrink-0 focus:outline-none active:scale-95 transition-transform" aria-label="Klappa Bimi Björn">
+                    <svg viewBox="0 0 140 140" class="w-full h-full bear-idle drop-shadow-md overflow-visible">
+                        <circle cx="42" cy="34" r="16" fill="#92400E"/>
+                        <circle cx="42" cy="34" r="9" fill="#FDE68A"/>
+                        <circle cx="98" cy="34" r="16" fill="#92400E"/>
+                        <circle cx="98" cy="34" r="9" fill="#FDE68A"/>
+                        <g class="bear-wave">
+                            <rect x="14" y="42" width="22" height="38" rx="11" fill="#92400E"/>
+                            <circle cx="25" cy="46" r="7" fill="#FDE68A"/>
+                        </g>
+                        <rect x="98" y="72" width="22" height="36" rx="11" transform="rotate(-15 98 72)" fill="#92400E"/>
+                        <ellipse cx="70" cy="102" rx="34" ry="30" fill="#B45309"/>
+                        <path d="M40 96 Q70 104 100 96 L96 126 Q70 134 44 126 Z" fill="#3B82F6"/>
+                        <rect x="46" y="82" width="9" height="20" rx="4" fill="#3B82F6"/>
+                        <rect x="85" y="82" width="9" height="20" rx="4" fill="#3B82F6"/>
+                        <circle cx="50.5" cy="96" r="3.5" fill="#FACC15"/>
+                        <circle cx="89.5" cy="96" r="3.5" fill="#FACC15"/>
+                        <ellipse cx="70" cy="54" rx="36" ry="31" fill="#B45309"/>
+                        <ellipse cx="70" cy="63" rx="17" ry="13" fill="#FEF3C7"/>
+                        <ellipse cx="70" cy="57" rx="7" ry="5" fill="#451A03"/>
+                        <g class="bear-eye">
+                            <circle cx="56" cy="48" r="4.5" fill="#1E293B"/>
+                            <circle cx="57.5" cy="46.5" r="1.5" fill="#FFFFFF"/>
+                            <circle cx="84" cy="48" r="4.5" fill="#1E293B"/>
+                            <circle cx="85.5" cy="46.5" r="1.5" fill="#FFFFFF"/>
+                        </g>
+                        <ellipse cx="47" cy="58" rx="5.5" ry="3.5" fill="#FB7185" opacity="0.65"/>
+                        <ellipse cx="93" cy="58" rx="5.5" ry="3.5" fill="#FB7185" opacity="0.65"/>
+                        <path d="M61 65 Q70 75 79 65" fill="none" stroke="#451A03" stroke-width="3.5" stroke-linecap="round"/>
+                    </svg>
+                </button>
+
+                <div onclick="greetFromMascot()" class="cursor-pointer bg-white px-4 py-2 sm:px-5 sm:py-3 rounded-3xl shadow-md border-4 border-amber-300 max-w-md text-center">
+                    <p id="mascot-speech-text" class="text-sm sm:text-xl font-bold text-slate-800 leading-snug">
+                        Hej! Välj ett spel – varje spel har 10 roliga lekar inuti! 👋
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rutnät med 12 Huvudspel (Varje spel har 10 underspel = 120 totalt) -->
+            <div id="main-games-grid" class="games-scroll flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4 p-1.5 pb-4 content-start">
+                <!-- Genereras av JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VY 1: UNDERSPELS-VÄLJARE (10 NIVÅER / LÅTAR / PUSSEL PER SPEL)
+             ========================================================= -->
+        <section id="screen-submenu" class="hidden w-full h-full flex flex-col justify-between overflow-hidden">
+            <div id="submenu-header-card" class="bg-white/95 rounded-[2rem] border-4 border-amber-300 shadow-lg px-4 py-2.5 sm:px-6 sm:py-3 flex items-center justify-between gap-3 shrink-0 my-1">
+                <div class="flex items-center gap-3">
+                    <span id="submenu-icon" class="text-4xl sm:text-5xl">🧩</span>
+                    <div>
+                        <h1 id="submenu-title" class="text-xl sm:text-2xl font-bold text-slate-800">Pussel-världen</h1>
+                        <p id="submenu-subtitle" class="text-xs sm:text-sm font-semibold text-slate-600">Välj bland 10 olika pussel!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5 bg-amber-100 px-3.5 py-1.5 rounded-full border-2 border-amber-300 shrink-0">
+                    <span class="text-xl">⭐</span>
+                    <span id="submenu-progress" class="font-bold text-amber-900 text-base sm:text-lg">0 / 10</span>
+                </div>
+            </div>
+
+            <!-- 10 numrerade och illustrerade underspels-kort (2 kolumner på mobil, 5 på bred skärm) -->
+            <div id="subgames-grid" class="games-scroll flex-1 overflow-y-auto grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4 p-1.5 pb-4 content-start">
+                <!-- Genereras av JS -->
+            </div>
+        </section>
+
+        <!-- =========================================================
+             VY 2: SPELARENA FÖR AKTUELLT UNDERSPEL
+             ========================================================= -->
+        <section id="screen-game" class="hidden w-full h-full flex flex-col items-center justify-between py-1 overflow-hidden">
+            <!-- Instruktionsbanner (klickbar för att upprepa röstinstruktion) -->
+            <button onclick="repeatCurrentInstruction()"
+                class="bg-white/95 px-5 py-2 rounded-full shadow-md border-4 border-amber-300 flex items-center gap-2.5 max-w-full active:scale-95 transition-transform shrink-0">
+                <span class="text-xl sm:text-2xl">🗣️</span>
+                <span id="game-instruction-banner" class="text-sm sm:text-xl font-bold text-slate-800 truncate">
+                    Lägg djuren på rätt plats!
+                </span>
+            </button>
+
+            <!-- Spelstage -->
+            <div id="game-stage" class="w-full flex-1 flex flex-col items-center justify-between my-1.5 overflow-hidden">
+                <!-- Dynamiskt innehåll -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- BELÖNINGS-POPUP VID AVKLARAT UNDERSPEL -->
+    <div id="reward-modal" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center bg-black/20 backdrop-blur-[2px]">
+        <div class="bg-white px-8 py-6 rounded-[2.5rem] shadow-2xl border-8 border-amber-300 flex flex-col items-center animate-pop-in mx-4">
+            <div class="text-6xl sm:text-8xl mb-2">⭐🎉⭐</div>
+            <h2 id="reward-title" class="text-2xl sm:text-4xl font-bold text-amber-600 text-center">Bra jobbat!</h2>
+            <p id="reward-subtitle" class="text-base sm:text-xl font-bold text-slate-600 mt-1">Nästa lek kommer strax...</p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * LJUDMOTOR & SVENSK TALSYNTES (Web Audio API + Web Speech API sv-SE)
+         * ============================================================================
+         */
+        class BimiSound {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.synth = window.speechSynthesis || null;
+                this.svVoice = null;
+
+                if (this.synth) {
+                    const loadVoices = () => {
+                        const voices = this.synth.getVoices();
+                        this.svVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('sv')) || null;
+                    };
+                    loadVoices();
+                    if (this.synth.onvoiceschanged !== undefined) {
+                        this.synth.onvoiceschanged = loadVoices;
+                    }
+                }
+            }
+
+            unlock() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                if (this.muted && this.synth) this.synth.cancel();
+                return this.muted;
+            }
+
+            speak(text) {
+                if (this.muted || !this.synth || !text) return;
+                try {
+                    this.synth.cancel();
+                    const cleanText = text.replace(/[^\p{L}\p{N}\s!?.,–-]/gu, '').trim();
+                    if (!cleanText) return;
+                    const utter = new SpeechSynthesisUtterance(cleanText);
+                    if (this.svVoice) utter.voice = this.svVoice;
+                    utter.lang = 'sv-SE';
+                    utter.rate = 0.96;
+                    utter.pitch = 1.15;
+                    this.synth.speak(utter);
+                } catch (e) {}
+            }
+
+            playPop(freq = 520) {
+                if (this.muted) return;
+                this.unlock();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq * 0.72, now);
+                osc.frequency.exponentialRampToValueAtTime(freq * 1.48, now + 0.12);
+                gain.gain.setValueAtTime(0.3, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.15);
+            }
+
+            playNote(freq = 440, type = 'triangle', duration = 0.45) {
+                if (this.muted) return;
+                this.unlock();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+                gain.gain.setValueAtTime(0.32, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + duration + 0.02);
+            }
+
+            playSnapSuccess() {
+                if (this.muted) return;
+                this.unlock();
+                [523.25, 659.25].forEach((f, i) => {
+                    const now = this.ctx.currentTime + i * 0.08;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.24);
+                });
+            }
+
+            playChomp() {
+                if (this.muted) return;
+                this.unlock();
+                [0, 0.13].forEach(offset => {
+                    const now = this.ctx.currentTime + offset;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(140, now + 0.1);
+                    gain.gain.setValueAtTime(0.32, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                });
+            }
+
+            playSplash() {
+                if (this.muted) return;
+                this.unlock();
+                [440, 554, 659, 880].forEach((f, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.04;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                });
+            }
+
+            playGentleTryAgain() {
+                if (this.muted) return;
+                this.unlock();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(260, now);
+                osc.frequency.linearRampToValueAtTime(190, now + 0.24);
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.28);
+            }
+
+            playFanfare() {
+                if (this.muted) return;
+                this.unlock();
+                const melody = [523.25, 659.25, 783.99, 1046.50];
+                melody.forEach((f, idx) => {
+                    const now = this.ctx.currentTime + idx * 0.11;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(f, now);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + (idx === 3 ? 0.65 : 0.25));
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.7);
+                });
+            }
+        }
+
+        const audio = new BimiSound();
+
+        /**
+         * ============================================================================
+         * PROGRESS & LOCALSTORAGE (Sparar stjärnor för alla 120 underspel)
+         * ============================================================================
+         */
+        const STORAGE_KEY = 'bimi_bjorn_120_stars_v1';
+        let completedSet = new Set();
+
+        function loadProgress() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) completedSet = new Set(arr);
+                }
+            } catch (e) {}
+            updateTotalStarUI();
+        }
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([...completedSet]));
+            } catch (e) {}
+            updateTotalStarUI();
+        }
+
+        function markSubgameCompleted(gameId, subIndex) {
+            const key = `${gameId}-${subIndex}`;
+            completedSet.add(key);
+            saveProgress();
+        }
+
+        function isSubgameCompleted(gameId, subIndex) {
+            return completedSet.has(`${gameId}-${subIndex}`);
+        }
+
+        function getGameCompletedCount(gameId) {
+            let count = 0;
+            for (let i = 0; i < 10; i++) {
+                if (isSubgameCompleted(gameId, i)) count++;
+            }
+            return count;
+        }
+
+        function updateTotalStarUI() {
+            const el = document.getElementById('star-counter');
+            if (!el) return;
+            el.textContent = `${completedSet.size}/120`;
+            el.parentElement.classList.remove('animate-pop-in');
+            void el.parentElement.offsetWidth;
+            el.parentElement.classList.add('animate-pop-in');
+        }
+
+        /**
+         * ============================================================================
+         * GLOBALA HJÄLPFUNKTIONER & FIRANDE
+         * ============================================================================
+         */
+        let currentMainGame = null;
+        let currentSubIndex = 0;
+        let currentInstructionText = '';
+        let roundToken = 0;
+
+        const SWEDISH_NUMS = ['Noll', 'Ett', 'Två', 'Tre', 'Fyra', 'Fem', 'Sex', 'Sju', 'Åtta', 'Nio', 'Tio'];
+        const PRAISE_PHRASES = ['Bra jobbat!', 'Helt rätt!', 'Snyggt!', 'Fantastiskt!', 'Superbra!'];
+
+        function randomPraise() {
+            return PRAISE_PHRASES[Math.floor(Math.random() * PRAISE_PHRASES.length)];
+        }
+
+        function setInstruction(text, shouldSpeak = true) {
+            currentInstructionText = text;
+            document.getElementById('game-instruction-banner').textContent = text;
+            if (shouldSpeak) audio.speak(text);
+        }
+
+        function repeatCurrentInstruction() {
+            audio.unlock();
+            audio.playPop(540);
+            audio.speak(currentInstructionText);
+        }
+
+        function spawnConfetti(x, y, icons = ['⭐', '🎉', '✨', '🌟'], count = 10) {
+            for (let i = 0; i < count; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle text-2xl sm:text-3xl';
+                p.textContent = icons[Math.floor(Math.random() * icons.length)];
+                p.style.left = `${x}px`;
+                p.style.top = `${y}px`;
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+                const dist = 60 + Math.random() * 85;
+                p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--dy', `${Math.sin(angle) * dist - 50}px`);
+                p.style.setProperty('--rot', `${(Math.random() - 0.5) * 180}deg`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 1100);
+            }
+        }
+
+        function celebrateSubgameWin(phrase = null) {
+            const token = roundToken;
+            const winText = phrase || randomPraise();
+
+            if (currentMainGame) {
+                markSubgameCompleted(currentMainGame.id, currentSubIndex);
+            }
+
+            audio.playFanfare();
+            audio.speak(winText);
+
+            const nextSubIdx = (currentSubIndex + 1) % 10;
+            const nextSub = currentMainGame ? currentMainGame.subgames[nextSubIdx] : null;
+
+            const modal = document.getElementById('reward-modal');
+            document.getElementById('reward-title').textContent = winText;
+            document.getElementById('reward-subtitle').textContent = nextSub
+                ? `Nästa: ${nextSubIdx + 1}. ${nextSub.title}`
+                : 'Nästa lek kommer strax...';
+            modal.classList.remove('hidden');
+
+            spawnConfetti(window.innerWidth / 2, window.innerHeight / 2, ['⭐', '🌟', '🎉', '🎊', '✨'], 22);
+
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                if (token === roundToken && currentMainGame) {
+                    launchSubgame(currentMainGame, nextSubIdx);
+                }
+            }, 1850);
+        }
+
+        /**
+         * ============================================================================
+         * DRAG & DROP-HJÄLPARE (Touch & Mus med magnetisk snap)
+         * ============================================================================
+         */
+        function makeDraggable(el, { onDropCheck, onTap }) {
+            let startX = 0, startY = 0;
+            let isDragging = false;
+            let moved = false;
+
+            el.addEventListener('pointerdown', (e) => {
+                if (el.dataset.locked === 'true') return;
+                e.preventDefault();
+                audio.unlock();
+                audio.playPop(620);
+
+                isDragging = true;
+                moved = false;
+                startX = e.clientX;
+                startY = e.clientY;
+                el.classList.add('dragging');
+                el.setPointerCapture(e.pointerId);
+            });
+
+            el.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                if (Math.hypot(dx, dy) > 8) moved = true;
+                el.style.transform = `translate(${dx}px, ${dy}px) scale(1.18)`;
+            });
+
+            const finishDrag = (e) => {
+                if (!isDragging) return;
+                isDragging = false;
+                el.classList.remove('dragging');
+                if (el.hasPointerCapture(e.pointerId)) {
+                    el.releasePointerCapture(e.pointerId);
+                }
+
+                if (!moved && onTap) {
+                    el.style.transform = 'translate(0px, 0px) scale(1)';
+                    onTap(el);
+                    return;
+                }
+
+                const rect = el.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+
+                const matched = onDropCheck ? onDropCheck(centerX, centerY, el) : false;
+                if (!matched) {
+                    el.style.transform = 'translate(0px, 0px) scale(1)';
+                }
+            };
+
+            el.addEventListener('pointerup', finishDrag);
+            el.addEventListener('pointercancel', finishDrag);
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 1: PUSSEL-VÄRLDEN (10 Silhuettpussel)
+         * ============================================================================
+         */
+        function runSilhouettePuzzle(stage, sub) {
+            let solved = 0;
+            setInstruction(sub.instruction);
+
+            stage.innerHTML = `
+                <div id="sil-scene" class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] border-4 border-white shadow-xl flex flex-wrap items-center justify-around px-3 sm:px-6 bg-gradient-to-b ${sub.bg}"></div>
+                <div id="sil-tray" class="w-full max-w-2xl h-28 sm:h-32 bg-white/90 rounded-[2rem] border-4 border-amber-300 shadow-inner flex items-center justify-around px-3"></div>
+            `;
+
+            const sceneEl = document.getElementById('sil-scene');
+            const trayEl = document.getElementById('sil-tray');
+
+            sub.pieces.forEach(p => {
+                const slot = document.createElement('div');
+                slot.id = `sil-slot-${p.id}`;
+                slot.className = 'w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-black/15 border-4 border-dashed border-white/75 flex items-center justify-center transition-transform';
+                slot.innerHTML = `<span class="text-6xl sm:text-7xl opacity-35 pointer-events-none" style="filter: brightness(0);">${p.emoji}</span>`;
+                sceneEl.appendChild(slot);
+            });
+
+            [...sub.pieces].sort(() => Math.random() - 0.5).forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'draggable-piece w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-3xl shadow-lg border-4 border-amber-300 flex items-center justify-center text-5xl sm:text-6xl';
+                item.textContent = p.emoji;
+
+                makeDraggable(item, {
+                    onDropCheck: (cx, cy, el) => {
+                        const slot = document.getElementById(`sil-slot-${p.id}`);
+                        const r = slot.getBoundingClientRect();
+                        if (Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)) < 90) {
+                            el.dataset.locked = 'true';
+                            el.style.visibility = 'hidden';
+                            slot.className = 'w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-white/95 border-4 border-amber-400 shadow-lg flex items-center justify-center animate-pop-in';
+                            slot.innerHTML = `<span class="text-6xl sm:text-7xl">${p.emoji}</span>`;
+                            audio.playSnapSuccess();
+                            audio.speak(p.name);
+                            spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '✨', p.emoji], 8);
+                            solved++;
+                            if (solved === sub.pieces.length) {
+                                setTimeout(() => celebrateSubgameWin(), 650);
+                            }
+                            return true;
+                        }
+                        audio.playGentleTryAgain();
+                        return false;
+                    }
+                });
+                trayEl.appendChild(item);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 2: MINI-PIANO & 10 BARNVISOR (Följ stjärnan eller fri lek)
+         * ============================================================================
+         */
+        function runPianoSong(stage, sub) {
+            const notes = [
+                { label: 'C', freq: 261.63, color: 'bg-rose-400' },
+                { label: 'D', freq: 293.66, color: 'bg-orange-400' },
+                { label: 'E', freq: 329.63, color: 'bg-amber-400' },
+                { label: 'F', freq: 349.23, color: 'bg-emerald-400' },
+                { label: 'G', freq: 392.00, color: 'bg-sky-400' },
+                { label: 'A', freq: 440.00, color: 'bg-indigo-400' },
+                { label: 'B', freq: 493.88, color: 'bg-purple-400' },
+                { label: 'C2', freq: 523.25, color: 'bg-pink-400' }
+            ];
+            let step = 0;
+            let freeMode = false;
+
+            setInstruction(`Spela "${sub.title}" – följ stjärnan!`);
+
+            stage.innerHTML = `
+                <div class="w-full max-w-3xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b from-indigo-900 to-purple-800 border-4 border-white shadow-xl flex flex-col items-center justify-between p-3 sm:p-4">
+                    <div class="w-full flex items-center justify-between px-2">
+                        <div class="flex items-center gap-2 text-white font-bold text-base sm:text-xl">
+                            <span class="text-3xl">${sub.icon}</span>
+                            <span>${sub.title}</span>
+                        </div>
+                        <button id="piano-mode-btn" class="bg-amber-300 text-amber-950 font-bold text-xs sm:text-sm px-3.5 py-1.5 rounded-full shadow border-2 border-white">
+                            🎵 Läge: Följ sång
+                        </button>
+                    </div>
+
+                    <div id="piano-progress-dots" class="flex flex-wrap items-center justify-center gap-1.5 my-1">
+                        ${sub.notes.map((_, i) => `<span id="pdot-${i}" class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-white/30"></span>`).join('')}
+                    </div>
+
+                    <div id="piano-keys" class="grid grid-cols-8 gap-1.5 sm:gap-2.5 w-full h-40 sm:h-52"></div>
+                </div>
+            `;
+
+            const modeBtn = document.getElementById('piano-mode-btn');
+            modeBtn.onclick = () => {
+                freeMode = !freeMode;
+                modeBtn.textContent = freeMode ? '🎹 Läge: Spela fritt' : '🎵 Läge: Följ sång';
+                updateHighlight();
+            };
+
+            const keysEl = document.getElementById('piano-keys');
+            notes.forEach((n, idx) => {
+                const key = document.createElement('button');
+                key.id = `pkey-${idx}`;
+                key.className = `bimi-card ${n.color} rounded-b-3xl rounded-t-xl border-3 sm:border-4 border-white flex flex-col items-center justify-end pb-2 sm:pb-3 text-white font-bold text-sm sm:text-lg relative`;
+                key.innerHTML = `<span class="star-hint hidden absolute top-2 sm:top-3 text-xl sm:text-3xl">⭐</span><span>${n.label}</span>`;
+
+                key.onpointerdown = () => {
+                    audio.playNote(n.freq, 'triangle', 0.55);
+                    const r = key.getBoundingClientRect();
+                    spawnConfetti(r.left + r.width / 2, r.top + 20, ['🎵', '🎶', '⭐'], 5);
+
+                    if (!freeMode && idx === sub.notes[step]) {
+                        const dot = document.getElementById(`pdot-${step}`);
+                        if (dot) dot.className = 'w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-yellow-300 scale-125';
+                        step++;
+                        if (step >= sub.notes.length) {
+                            setTimeout(() => celebrateSubgameWin(`Vilken fin melodi!`), 450);
+                        } else {
+                            updateHighlight();
+                        }
+                    }
+                };
+                keysEl.appendChild(key);
+            });
+
+            function updateHighlight() {
+                notes.forEach((_, i) => {
+                    const k = document.getElementById(`pkey-${i}`);
+                    k.classList.remove('animate-pulse-glow');
+                    k.querySelector('.star-hint').classList.add('hidden');
+                });
+                if (!freeMode && step < sub.notes.length) {
+                    const activeKey = document.getElementById(`pkey-${sub.notes[step]}`);
+                    if (activeKey) {
+                        activeKey.classList.add('animate-pulse-glow');
+                        activeKey.querySelector('.star-hint').classList.remove('hidden');
+                    }
+                }
+            }
+            updateHighlight();
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 3: SORTERA & MATCHA (10 Sorteringslekar)
+         * ============================================================================
+         */
+        function runSortCategory(stage, sub) {
+            let solved = 0;
+            setInstruction(sub.instruction);
+
+            const colsClass = sub.buckets.length === 3 ? 'grid-cols-3' : 'grid-cols-2';
+
+            stage.innerHTML = `
+                <div id="sort-buckets" class="grid ${colsClass} gap-3 sm:gap-5 w-full max-w-2xl flex-1 my-1 items-center"></div>
+                <div id="sort-tray" class="w-full max-w-2xl h-28 sm:h-32 bg-white/95 rounded-[2rem] border-4 border-emerald-300 shadow-inner flex items-center justify-around px-2"></div>
+            `;
+
+            const bucketsEl = document.getElementById('sort-buckets');
+            const trayEl = document.getElementById('sort-tray');
+
+            sub.buckets.forEach(b => {
+                const box = document.createElement('div');
+                box.id = `sbucket-${b.id}`;
+                box.className = `h-40 sm:h-48 ${b.bg} rounded-3xl border-4 border-dashed flex flex-col items-center justify-between p-2.5 shadow-md`;
+                box.innerHTML = `
+                    <span class="text-3xl sm:text-4xl">${b.icon}</span>
+                    <div class="bucket-items flex flex-wrap items-center justify-center gap-1 text-3xl sm:text-4xl min-h-[3rem]"></div>
+                    <span class="text-sm sm:text-base font-bold text-slate-900 bg-white/90 px-3 py-0.5 rounded-full shadow-sm">${b.label}</span>
+                `;
+                bucketsEl.appendChild(box);
+            });
+
+            [...sub.items].sort(() => Math.random() - 0.5).forEach(item => {
+                const piece = document.createElement('div');
+                piece.className = `draggable-piece w-20 h-20 sm:w-24 sm:h-24 bg-white rounded-3xl border-4 border-amber-300 shadow-md flex flex-col items-center justify-center p-1 ${item.sizeClass || ''}`;
+                piece.innerHTML = `
+                    <span class="${item.emojiClass || 'text-4xl sm:text-5xl'} pointer-events-none">${item.emoji}</span>
+                    ${item.showLabel ? `<span class="text-[11px] font-bold text-slate-700 pointer-events-none">${item.name}</span>` : ''}
+                `;
+
+                makeDraggable(piece, {
+                    onDropCheck: (cx, cy, el) => {
+                        const target = document.getElementById(`sbucket-${item.bucket}`);
+                        const r = target.getBoundingClientRect();
+                        if (cx >= r.left - 25 && cx <= r.right + 25 && cy >= r.top - 25 && cy <= r.bottom + 25) {
+                            el.dataset.locked = 'true';
+                            el.style.visibility = 'hidden';
+                            const span = document.createElement('span');
+                            span.className = 'animate-pop-in';
+                            span.textContent = item.emoji;
+                            target.querySelector('.bucket-items').appendChild(span);
+                            audio.playSnapSuccess();
+                            audio.speak(item.name);
+                            spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', item.emoji], 7);
+                            solved++;
+                            if (solved === sub.items.length) {
+                                setTimeout(() => celebrateSubgameWin(), 650);
+                            }
+                            return true;
+                        }
+                        audio.playGentleTryAgain();
+                        return false;
+                    }
+                });
+                trayEl.appendChild(piece);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 4: MATA BJÖRNEN (10 Utmaningar 1–10)
+         * ============================================================================
+         */
+        function runFeedBear(stage, sub) {
+            const goal = sub.count;
+            let eaten = 0;
+            const word = goal === 1 ? sub.singular : sub.plural;
+            setInstruction(`Mata Bimi Björn med ${goal} ${word}!`);
+
+            const trayTotal = Math.max(goal, 5);
+
+            stage.innerHTML = `
+                <div class="flex-1 w-full max-w-2xl flex flex-col sm:flex-row items-center justify-center gap-3 my-1">
+                    <div class="bg-white px-5 py-3 rounded-[2rem] shadow-lg border-4 border-rose-300 flex flex-col items-center">
+                        <div class="flex items-center gap-3 mb-2">
+                            <span class="text-4xl sm:text-5xl font-bold text-rose-500 bg-rose-100 w-14 h-14 rounded-2xl flex items-center justify-center">${goal}</span>
+                            <span class="text-lg sm:text-xl font-bold text-slate-800">${goal} ${word}</span>
+                        </div>
+                        <div id="feed-slots" class="flex flex-wrap justify-center gap-1.5 bg-rose-50 px-3 py-1.5 rounded-2xl border-2 border-dashed border-rose-200 max-w-[230px]">
+                            ${Array.from({ length: goal }, (_, i) => `<span id="fslot-${i}" class="text-2xl opacity-25">${sub.emojis[i % sub.emojis.length]}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div id="hungry-bear" class="w-36 h-36 sm:w-46 sm:h-46 flex items-center justify-center transition-transform">
+                        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-md">
+                            <circle cx="46" cy="42" r="20" fill="#92400E"/>
+                            <circle cx="134" cy="42" r="20" fill="#92400E"/>
+                            <ellipse cx="90" cy="95" rx="64" ry="58" fill="#B45309"/>
+                            <circle cx="66" cy="72" r="7" fill="#1E293B"/>
+                            <circle cx="114" cy="72" r="7" fill="#1E293B"/>
+                            <ellipse cx="90" cy="108" rx="34" ry="26" fill="#FEF3C7"/>
+                            <ellipse cx="90" cy="94" rx="11" ry="7" fill="#451A03"/>
+                            <ellipse id="feed-mouth" cx="90" cy="116" rx="22" ry="15" fill="#881337" stroke="#451A03" stroke-width="3"/>
+                            <ellipse cx="90" cy="123" rx="13" ry="7" fill="#FB7185"/>
+                        </svg>
+                    </div>
+                </div>
+                <div id="feed-plate" class="w-full max-w-2xl min-h-[7rem] bg-white/95 rounded-[2.2rem] border-4 border-rose-300 shadow-xl flex flex-wrap items-center justify-around gap-2 p-2.5"></div>
+            `;
+
+            const plate = document.getElementById('feed-plate');
+            for (let i = 0; i < trayTotal; i++) {
+                const em = sub.emojis[i % sub.emojis.length];
+                const item = document.createElement('div');
+                item.className = 'draggable-piece w-14 h-14 sm:w-18 sm:h-18 bg-rose-50 rounded-full border-3 border-rose-200 shadow flex items-center justify-center text-3xl sm:text-4xl';
+                item.textContent = em;
+
+                const eat = () => {
+                    if (item.dataset.locked === 'true' || eaten >= goal) return;
+                    item.dataset.locked = 'true';
+                    item.style.visibility = 'hidden';
+
+                    const mouth = document.getElementById('feed-mouth');
+                    const bear = document.getElementById('hungry-bear');
+                    mouth.setAttribute('rx', '30');
+                    mouth.setAttribute('ry', '24');
+                    bear.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        mouth.setAttribute('rx', '22');
+                        mouth.setAttribute('ry', '15');
+                        bear.style.transform = 'scale(1)';
+                    }, 240);
+
+                    const slot = document.getElementById(`fslot-${eaten}`);
+                    if (slot) {
+                        slot.classList.remove('opacity-25');
+                        slot.classList.add('animate-pop-in');
+                    }
+
+                    eaten++;
+                    audio.playChomp();
+                    audio.speak(SWEDISH_NUMS[eaten]);
+                    const r = bear.getBoundingClientRect();
+                    spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['✨', em], 6);
+
+                    if (eaten === goal) {
+                        setTimeout(() => celebrateSubgameWin(`Mums! ${SWEDISH_NUMS[goal]}!`), 650);
+                    }
+                };
+
+                makeDraggable(item, {
+                    onTap: eat,
+                    onDropCheck: (cx, cy) => {
+                        const r = document.getElementById('hungry-bear').getBoundingClientRect();
+                        if (Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)) < 120) {
+                            eat();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+                plate.appendChild(item);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 5: KLÄ PÅ DJUREN (10 Tillfällen & Vänner)
+         * ============================================================================
+         */
+        function runDressAnimal(stage, sub) {
+            let dressed = 0;
+            setInstruction(sub.instruction);
+
+            stage.innerHTML = `
+                <div class="flex-1 w-full max-w-md my-1 rounded-[2rem] border-4 border-white shadow-xl flex flex-col items-center justify-center relative bg-gradient-to-b ${sub.bg}">
+                    <span class="absolute top-3 right-4 text-4xl">${sub.sceneIcon}</span>
+                    <div id="dress-stage-animal" class="relative flex flex-col items-center justify-center">
+                        <span class="text-8xl">${sub.animalEmoji}</span>
+                        <div id="worn-badges" class="flex gap-2 mt-2 min-h-[2.75rem]"></div>
+                    </div>
+                </div>
+                <div id="dress-wardrobe" class="grid grid-cols-4 gap-2 sm:gap-4 w-full max-w-2xl h-26 sm:h-30"></div>
+            `;
+
+            const choices = [...sub.needed, ...sub.wrong].sort(() => Math.random() - 0.5);
+            const wardrobe = document.getElementById('dress-wardrobe');
+
+            choices.forEach(c => {
+                const isNeeded = sub.needed.some(n => n.emoji === c.emoji);
+                const btn = document.createElement('button');
+                btn.className = 'bimi-card bg-white rounded-3xl border-4 border-sky-300 flex flex-col items-center justify-center p-1';
+                btn.innerHTML = `<span class="text-4xl sm:text-5xl">${c.emoji}</span><span class="text-xs font-bold text-slate-700">${c.name}</span>`;
+                btn.onclick = () => {
+                    if (btn.dataset.used === 'true') return;
+                    if (isNeeded) {
+                        btn.dataset.used = 'true';
+                        btn.classList.add('opacity-35', 'scale-90');
+                        const badge = document.createElement('span');
+                        badge.className = 'text-4xl bg-white/95 p-1.5 rounded-2xl shadow animate-pop-in';
+                        badge.textContent = c.emoji;
+                        document.getElementById('worn-badges').appendChild(badge);
+                        audio.playSnapSuccess();
+                        audio.speak(c.name);
+                        const r = document.getElementById('dress-stage-animal').getBoundingClientRect();
+                        spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', c.emoji], 8);
+                        dressed++;
+                        if (dressed === sub.needed.length) {
+                            setTimeout(() => celebrateSubgameWin(sub.winText), 650);
+                        }
+                    } else {
+                        btn.classList.remove('animate-wobble');
+                        void btn.offsetWidth;
+                        btn.classList.add('animate-wobble');
+                        audio.playGentleTryAgain();
+                        audio.speak(`Inte ${c.name} nu!`);
+                    }
+                };
+                wardrobe.appendChild(btn);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 6: BADA & TVÄTTA (10 Smutsiga Djur & Fordon)
+         * ============================================================================
+         */
+        function runWashItem(stage, sub) {
+            let tool = 'soap'; // 'soap' -> 'shower' -> 'towel'
+            let progress = 0;
+
+            setInstruction(`Gnugga ${sub.name.toLowerCase()} med tvålen!`);
+
+            stage.innerHTML = `
+                <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b from-cyan-100 to-sky-200 border-4 border-white shadow-xl flex flex-col items-center justify-between p-4">
+                    <div id="wash-target-box" class="relative w-48 h-48 sm:w-56 sm:h-56 bg-white/75 rounded-full border-4 border-sky-300 flex items-center justify-center cursor-pointer my-auto">
+                        <span class="text-8xl sm:text-9xl pointer-events-none">${sub.emoji}</span>
+                        <div id="dirt-layer" class="absolute inset-0 flex flex-wrap items-center justify-center gap-2 p-4 pointer-events-none">
+                            <span class="text-4xl">${sub.dirtEmoji}</span><span class="text-5xl">${sub.dirtEmoji}</span>
+                            <span class="text-4xl">${sub.dirtEmoji}</span><span class="text-5xl">${sub.dirtEmoji}</span>
+                        </div>
+                        <div id="foam-layer" class="hidden absolute inset-0 flex flex-wrap items-center justify-center gap-2 p-3 pointer-events-none">
+                            <span class="text-5xl">🫧</span><span class="text-5xl">🫧</span><span class="text-5xl">🫧</span>
+                            <span class="text-5xl">🫧</span><span class="text-5xl">🫧</span><span class="text-5xl">🫧</span>
+                        </div>
+                        <div id="drops-layer" class="hidden absolute inset-0 flex flex-wrap items-center justify-center gap-3 p-4 pointer-events-none">
+                            <span class="text-4xl">💧</span><span class="text-4xl">💧</span><span class="text-4xl">💧</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 sm:gap-4">
+                        <div id="wtool-soap" class="px-3.5 py-2 rounded-2xl bg-pink-200 border-4 border-pink-400 font-bold text-sm sm:text-base flex items-center gap-1.5 animate-pulse-glow">
+                            <span class="text-2xl">🧼</span> Tvål
+                        </div>
+                        <div id="wtool-shower" class="px-3.5 py-2 rounded-2xl bg-white/60 border-4 border-slate-300 font-bold text-sm sm:text-base flex items-center gap-1.5 opacity-50">
+                            <span class="text-2xl">🚿</span> Dusch
+                        </div>
+                        <div id="wtool-towel" class="px-3.5 py-2 rounded-2xl bg-white/60 border-4 border-slate-300 font-bold text-sm sm:text-base flex items-center gap-1.5 opacity-50">
+                            <span class="text-2xl">🧣</span> Handduk
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const box = document.getElementById('wash-target-box');
+            box.addEventListener('pointerdown', () => {
+                audio.unlock();
+                const r = box.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+
+                if (tool === 'soap') {
+                    progress++;
+                    audio.playPop(420 + progress * 55);
+                    spawnConfetti(cx, cy, ['🫧', '✨'], 5);
+                    if (progress >= 4) {
+                        tool = 'shower';
+                        progress = 0;
+                        document.getElementById('dirt-layer').classList.add('hidden');
+                        document.getElementById('foam-layer').classList.remove('hidden');
+                        document.getElementById('wtool-soap').className = 'px-3.5 py-2 rounded-2xl bg-white/60 border-4 border-slate-300 font-bold text-sm sm:text-base flex items-center gap-1.5 opacity-50';
+                        document.getElementById('wtool-shower').className = 'px-3.5 py-2 rounded-2xl bg-sky-200 border-4 border-sky-500 font-bold text-sm sm:text-base flex items-center gap-1.5 animate-pulse-glow';
+                        setInstruction('Skölj bort bubblorna med duschen!');
+                    }
+                } else if (tool === 'shower') {
+                    progress++;
+                    audio.playSplash();
+                    spawnConfetti(cx, cy, ['💧', '💦'], 6);
+                    if (progress >= 4) {
+                        tool = 'towel';
+                        progress = 0;
+                        document.getElementById('foam-layer').classList.add('hidden');
+                        document.getElementById('drops-layer').classList.remove('hidden');
+                        document.getElementById('wtool-shower').className = 'px-3.5 py-2 rounded-2xl bg-white/60 border-4 border-slate-300 font-bold text-sm sm:text-base flex items-center gap-1.5 opacity-50';
+                        document.getElementById('wtool-towel').className = 'px-3.5 py-2 rounded-2xl bg-amber-200 border-4 border-amber-500 font-bold text-sm sm:text-base flex items-center gap-1.5 animate-pulse-glow';
+                        setInstruction('Torka torrt med handduken!');
+                    }
+                } else if (tool === 'towel') {
+                    progress++;
+                    audio.playPop(640);
+                    spawnConfetti(cx, cy, ['✨', '⭐'], 6);
+                    if (progress >= 3) {
+                        tool = 'done';
+                        document.getElementById('drops-layer').classList.add('hidden');
+                        box.classList.add('animate-pop-in');
+                        celebrateSubgameWin('Skinande ren och torr!');
+                    }
+                }
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 7: BYGG & PUSSLA IHOP (10 Byggen nerifrån och upp)
+         * ============================================================================
+         */
+        function runStackBuilder(stage, sub) {
+            let nextExpected = 0;
+            setInstruction(`Bygg ihop ${sub.title.toLowerCase()} nerifrån och upp!`);
+
+            stage.innerHTML = `
+                <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b ${sub.bg} border-4 border-white shadow-xl flex items-center justify-around px-4">
+                    <div id="stack-tower" class="flex flex-col-reverse items-center justify-center gap-1.5 bg-white/75 p-4 rounded-3xl border-4 border-dashed border-sky-400 min-w-[155px]"></div>
+                    <div id="stack-choices" class="flex flex-col gap-3"></div>
+                </div>
+            `;
+
+            const tower = document.getElementById('stack-tower');
+            const choices = document.getElementById('stack-choices');
+
+            sub.parts.forEach((p, idx) => {
+                const slot = document.createElement('div');
+                slot.id = `stack-slot-${idx}`;
+                slot.className = 'w-28 h-20 rounded-2xl border-2 border-dashed border-sky-400 bg-sky-50/70 flex items-center justify-center text-sky-600 font-bold text-sm';
+                slot.textContent = p.label;
+                tower.appendChild(slot);
+            });
+
+            sub.parts.map((p, idx) => ({ p, idx })).sort(() => Math.random() - 0.5).forEach(({ p, idx }) => {
+                const btn = document.createElement('button');
+                btn.className = 'bimi-card w-28 h-22 bg-white rounded-3xl border-4 border-amber-300 flex flex-col items-center justify-center p-1';
+                btn.innerHTML = `<span class="text-4xl pointer-events-none">${p.emoji}</span><span class="text-xs font-bold text-slate-700 pointer-events-none">${p.label}</span>`;
+                btn.onclick = () => {
+                    if (btn.dataset.used === 'true') return;
+                    if (idx === nextExpected) {
+                        btn.dataset.used = 'true';
+                        btn.classList.add('opacity-30', 'scale-90');
+                        const slot = document.getElementById(`stack-slot-${idx}`);
+                        slot.className = 'w-28 h-20 rounded-2xl bg-amber-100 border-3 border-amber-400 shadow flex items-center justify-center text-5xl animate-pop-in';
+                        slot.textContent = p.emoji;
+                        audio.playSnapSuccess();
+                        audio.speak(p.label);
+                        const r = slot.getBoundingClientRect();
+                        spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', p.emoji], 8);
+                        nextExpected++;
+                        if (nextExpected === sub.parts.length) {
+                            setTimeout(() => celebrateSubgameWin(`Färdigbyggt!`), 650);
+                        }
+                    } else {
+                        btn.classList.remove('animate-wobble');
+                        void btn.offsetWidth;
+                        btn.classList.add('animate-wobble');
+                        audio.playGentleTryAgain();
+                        audio.speak(`Börja med ${sub.parts[nextExpected].label}!`);
+                    }
+                };
+                choices.appendChild(btn);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 8: DJURENS VÄRLD & LÄTEN (10 Miljöer – Lyssna & Hitta Djuret)
+         * ============================================================================
+         */
+        function runAnimalWorld(stage, sub) {
+            let quizMode = false;
+            let targetAnimal = null;
+            let quizFound = 0;
+
+            setInstruction(`Tryck på djuren i ${sub.title} eller starta gissningsleken!`);
+
+            stage.innerHTML = `
+                <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b ${sub.bg} border-4 border-white shadow-xl flex flex-col justify-between p-3 sm:p-4">
+                    <div class="flex justify-center">
+                        <button id="animal-mode-btn" class="bg-white/95 text-slate-900 font-bold text-sm sm:text-base px-4 py-1.5 rounded-full shadow border-3 border-amber-400 active:scale-95 transition-transform">
+                            ❓ Gissa djuret (0/3)
+                        </button>
+                    </div>
+                    <div id="animals-grid" class="grid grid-cols-2 gap-3 sm:gap-5 my-auto"></div>
+                </div>
+            `;
+
+            const grid = document.getElementById('animals-grid');
+            const modeBtn = document.getElementById('animal-mode-btn');
+
+            function pickNextQuiz() {
+                targetAnimal = sub.animals[Math.floor(Math.random() * sub.animals.length)];
+                setInstruction(`Var är ${targetAnimal.name.toLowerCase()}? (${targetAnimal.sound})`);
+            }
+
+            modeBtn.onclick = () => {
+                quizMode = !quizMode;
+                quizFound = 0;
+                if (quizMode) {
+                    modeBtn.textContent = '❓ Gissa djuret (0/3)';
+                    pickNextQuiz();
+                } else {
+                    modeBtn.textContent = '🐾 Lek fritt';
+                    setInstruction(`Tryck på djuren i ${sub.title}!`);
+                }
+            };
+
+            sub.animals.forEach(a => {
+                const btn = document.createElement('button');
+                btn.className = 'bimi-card h-36 sm:h-44 bg-white/95 rounded-3xl border-4 border-amber-300 flex flex-col items-center justify-center p-2';
+                btn.innerHTML = `
+                    <span class="text-6xl sm:text-7xl pointer-events-none">${a.emoji}</span>
+                    <span class="text-base sm:text-lg font-bold text-slate-800 mt-1 pointer-events-none">${a.name}</span>
+                `;
+                btn.onclick = () => {
+                    audio.unlock();
+                    audio.playNote(a.freq, 'triangle', 0.4);
+                    const r = btn.getBoundingClientRect();
+                    spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['🎵', a.emoji], 7);
+
+                    if (!quizMode) {
+                        audio.speak(`${a.name}! ${a.sound}`);
+                    } else if (targetAnimal) {
+                        if (a.name === targetAnimal.name) {
+                            quizFound++;
+                            audio.playSnapSuccess();
+                            modeBtn.textContent = `❓ Gissa djuret (${quizFound}/3)`;
+                            if (quizFound >= 3) {
+                                celebrateSubgameWin('Du kan alla djuren!');
+                            } else {
+                                audio.speak(`Ja! ${a.name}!`);
+                                setTimeout(pickNextQuiz, 1100);
+                            }
+                        } else {
+                            btn.classList.remove('animate-wobble');
+                            void btn.offsetWidth;
+                            btn.classList.add('animate-wobble');
+                            audio.playGentleTryAgain();
+                            audio.speak(`Det där är ${a.name.toLowerCase()}. Hitta ${targetAnimal.name.toLowerCase()}!`);
+                        }
+                    }
+                };
+                grid.appendChild(btn);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 9: MÅLARBOKEN (10 Motiv med klickbara fält & regnbågspalett)
+         * ============================================================================
+         */
+        function runColoringBook(stage, sub) {
+            const palette = [
+                { name: 'Röd', hex: '#EF4444' },
+                { name: 'Gul', hex: '#FACC15' },
+                { name: 'Blå', hex: '#3B82F6' },
+                { name: 'Grön', hex: '#22C55E' },
+                { name: 'Rosa', hex: '#EC4899' },
+                { name: 'Orange', hex: '#F97316' },
+                { name: 'Lila', hex: '#A855F7' }
+            ];
+            let selectedColor = palette[0].hex;
+            const coloredIds = new Set();
+
+            setInstruction(`Måla ${sub.title}! Välj färg och tryck på delarna.`);
+
+            stage.innerHTML = `
+                <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-white border-4 border-amber-300 shadow-xl flex flex-col items-center justify-between p-3">
+                    <div class="flex items-center gap-2 font-bold text-slate-700 text-base sm:text-lg">
+                        <span>${sub.icon}</span><span>${sub.title}</span>
+                    </div>
+                    <svg viewBox="0 0 240 190" class="w-64 h-48 sm:w-76 sm:h-56 my-auto">
+                        ${sub.svg}
+                    </svg>
+                    <div id="paint-palette" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3"></div>
+                </div>
+            `;
+
+            const palEl = document.getElementById('paint-palette');
+            palette.forEach((p, idx) => {
+                const swatch = document.createElement('button');
+                swatch.className = `w-11 h-11 sm:w-13 sm:h-13 rounded-full border-4 shadow-md transition-transform ${idx === 0 ? 'scale-115 border-slate-900' : 'border-white'}`;
+                swatch.style.backgroundColor = p.hex;
+                swatch.onclick = () => {
+                    selectedColor = p.hex;
+                    audio.playPop(580);
+                    audio.speak(p.name);
+                    [...palEl.children].forEach(c => {
+                        c.classList.remove('scale-115', 'border-slate-900');
+                        c.classList.add('border-white');
+                    });
+                    swatch.classList.add('scale-115', 'border-slate-900');
+                };
+                palEl.appendChild(swatch);
+            });
+
+            const paintables = stage.querySelectorAll('[data-paintable="true"]');
+            paintables.forEach((el, idx) => {
+                el.style.cursor = 'pointer';
+                el.addEventListener('pointerdown', (e) => {
+                    el.setAttribute('fill', selectedColor);
+                    audio.playPop(640);
+                    spawnConfetti(e.clientX, e.clientY, ['🎨', '✨', '⭐'], 6);
+                    coloredIds.add(idx);
+                    if (coloredIds.size >= paintables.length) {
+                        setTimeout(() => celebrateSubgameWin('Vilket mästerverk!'), 750);
+                    }
+                });
+            });
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 10: RÄKNA & SIFFROR (10 Räknelekar 1–10)
+         * ============================================================================
+         */
+        function runNumbersGame(stage, sub) {
+            if (sub.mode === 'train') {
+                // Siffertåg (1–5 eller 6–10)
+                let solved = 0;
+                setInstruction(sub.instruction);
+
+                stage.innerHTML = `
+                    <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b from-sky-200 to-lime-200 border-4 border-white shadow-xl flex items-center justify-center gap-1.5 sm:gap-2.5 px-2 flex-wrap">
+                        <span class="text-5xl sm:text-6xl">🚂</span>
+                        ${sub.nums.map(n => `
+                            <div id="ntrain-car-${n}" class="w-14 h-20 sm:w-20 sm:h-24 bg-white/80 rounded-2xl border-4 border-dashed border-sky-400 flex items-center justify-center">
+                                <span class="text-xl sm:text-2xl font-bold text-sky-300">${n}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="ntrain-tray" class="w-full max-w-2xl h-28 sm:h-32 bg-white/95 rounded-[2rem] border-4 border-amber-300 shadow-inner flex items-center justify-around px-2"></div>
+                `;
+
+                const tray = document.getElementById('ntrain-tray');
+                const colors = ['bg-rose-400', 'bg-amber-400', 'bg-emerald-400', 'bg-sky-400', 'bg-purple-400'];
+
+                [...sub.nums].sort(() => Math.random() - 0.5).forEach((n, i) => {
+                    const tile = document.createElement('div');
+                    tile.className = `draggable-piece w-16 h-20 sm:w-20 sm:h-24 ${colors[i % colors.length]} rounded-2xl border-4 border-white shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-bold text-white`;
+                    tile.textContent = n;
+
+                    makeDraggable(tile, {
+                        onDropCheck: (cx, cy, el) => {
+                            const car = document.getElementById(`ntrain-car-${n}`);
+                            const r = car.getBoundingClientRect();
+                            if (Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)) < 85) {
+                                el.dataset.locked = 'true';
+                                el.style.visibility = 'hidden';
+                                car.className = `w-14 h-20 sm:w-20 sm:h-24 ${colors[i % colors.length]} rounded-2xl border-4 border-white shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-bold text-white animate-pop-in`;
+                                car.textContent = n;
+                                audio.playSnapSuccess();
+                                audio.speak(SWEDISH_NUMS[n]);
+                                spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '✨'], 7);
+                                solved++;
+                                if (solved === sub.nums.length) {
+                                    setTimeout(() => celebrateSubgameWin('Tåget är klart!'), 650);
+                                }
+                                return true;
+                            }
+                            audio.playGentleTryAgain();
+                            return false;
+                        }
+                    });
+                    tray.appendChild(tile);
+                });
+            } else if (sub.mode === 'tap') {
+                // Tryck för att tända / räkna till goal
+                let current = 0;
+                setInstruction(sub.instruction);
+
+                stage.innerHTML = `
+                    <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b ${sub.bg} border-4 border-white shadow-xl flex flex-col items-center justify-between p-4">
+                        <div class="bg-white/95 px-5 py-1.5 rounded-full font-bold text-xl text-slate-800 shadow">
+                            <span id="num-tap-cur">0</span> / ${sub.goal}
+                        </div>
+                        <div id="num-tap-slots" class="flex flex-wrap items-center justify-center gap-3 my-auto"></div>
+                        <div class="text-5xl sm:text-6xl">${sub.baseEmoji}</div>
+                    </div>
+                `;
+
+                const slotsEl = document.getElementById('num-tap-slots');
+                for (let i = 0; i < sub.goal; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-16 h-18 sm:w-20 sm:h-22 rounded-3xl bg-white/35 border-4 border-dashed border-white/80 flex items-center justify-center text-4xl active:scale-95 transition-transform';
+                    btn.innerHTML = `<span class="opacity-35">${sub.offEmoji}</span>`;
+                    btn.onclick = () => {
+                        if (btn.dataset.lit === 'true') return;
+                        btn.dataset.lit = 'true';
+                        btn.className = 'w-16 h-18 sm:w-20 sm:h-22 rounded-3xl bg-white shadow-xl border-4 border-amber-300 flex items-center justify-center text-4xl animate-pop-in';
+                        btn.textContent = sub.onEmoji;
+                        current++;
+                        document.getElementById('num-tap-cur').textContent = current;
+                        audio.playNote(400 + current * 65, 'triangle', 0.35);
+                        audio.speak(SWEDISH_NUMS[current]);
+                        const r = btn.getBoundingClientRect();
+                        spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', sub.onEmoji], 7);
+                        if (current === sub.goal) {
+                            setTimeout(() => celebrateSubgameWin(`Helt rätt! ${SWEDISH_NUMS[sub.goal]}!`), 650);
+                        }
+                    };
+                    slotsEl.appendChild(btn);
+                }
+            } else {
+                // Räkna föremålen och välj rätt siffra
+                setInstruction(sub.instruction);
+                const opts = sub.choices;
+
+                stage.innerHTML = `
+                    <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b ${sub.bg} border-4 border-white shadow-xl flex flex-wrap items-center justify-center gap-3 p-4">
+                        ${Array.from({ length: sub.goal }, () => `
+                            <div class="w-16 h-16 sm:w-22 sm:h-22 bg-white/90 rounded-3xl shadow-md flex items-center justify-center text-4xl sm:text-5xl animate-pop-in">
+                                ${sub.icon}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="num-pick-row" class="grid grid-cols-4 gap-3 sm:gap-4 w-full max-w-2xl h-24 sm:h-28"></div>
+                `;
+
+                const row = document.getElementById('num-pick-row');
+                opts.forEach(n => {
+                    const btn = document.createElement('button');
+                    btn.className = 'bimi-card bg-white rounded-3xl border-4 border-sky-300 flex items-center justify-center text-3xl sm:text-5xl font-bold text-slate-800';
+                    btn.textContent = n;
+                    btn.onclick = () => {
+                        if (n === sub.goal) {
+                            btn.classList.add('bg-emerald-200', 'border-emerald-500');
+                            celebrateSubgameWin(`Ja! Det är ${SWEDISH_NUMS[n]}!`);
+                        } else {
+                            btn.classList.remove('animate-wobble');
+                            void btn.offsetWidth;
+                            btn.classList.add('animate-wobble');
+                            audio.playGentleTryAgain();
+                            audio.speak(`Det är ${SWEDISH_NUMS[n]}. Räkna igen!`);
+                        }
+                    };
+                    row.appendChild(btn);
+                });
+            }
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 11: LOGIK, SKUGGOR & MÖNSTER (10 Klurigheter)
+         * ============================================================================
+         */
+        function runLogicGame(stage, sub) {
+            if (sub.mode === 'shadow' || sub.mode === 'opposites') {
+                let solved = 0;
+                setInstruction(sub.instruction);
+
+                stage.innerHTML = `
+                    <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b from-amber-100 to-orange-100 border-4 border-white shadow-xl flex flex-col justify-around p-3">
+                        <div id="logic-top" class="flex items-center justify-around"></div>
+                        <div id="logic-bottom" class="flex items-center justify-around"></div>
+                    </div>
+                `;
+
+                const topRow = document.getElementById('logic-top');
+                const bottomRow = document.getElementById('logic-bottom');
+
+                sub.pairs.forEach((p, idx) => {
+                    const box = document.createElement('div');
+                    box.id = `logic-target-${idx}`;
+                    box.className = 'w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-white/80 border-4 border-dashed border-orange-400 flex flex-col items-center justify-center p-1';
+                    if (sub.mode === 'shadow') {
+                        box.innerHTML = `<span class="text-6xl sm:text-7xl opacity-80 pointer-events-none" style="filter: brightness(0);">${p.targetEmoji}</span>`;
+                    } else {
+                        box.innerHTML = `<span class="text-5xl sm:text-6xl pointer-events-none">${p.targetEmoji}</span><span class="text-xs font-bold text-slate-700">${p.targetLabel}</span>`;
+                    }
+                    topRow.appendChild(box);
+                });
+
+                sub.pairs.map((p, idx) => ({ p, idx })).sort(() => Math.random() - 0.5).forEach(({ p, idx }) => {
+                    const piece = document.createElement('div');
+                    piece.className = 'draggable-piece w-22 h-22 sm:w-28 sm:h-28 bg-white rounded-3xl border-4 border-orange-300 shadow-lg flex flex-col items-center justify-center p-1';
+                    piece.innerHTML = `<span class="text-5xl sm:text-6xl pointer-events-none">${p.dragEmoji}</span>${p.dragLabel ? `<span class="text-xs font-bold text-slate-700 pointer-events-none">${p.dragLabel}</span>` : ''}`;
+
+                    makeDraggable(piece, {
+                        onDropCheck: (cx, cy, el) => {
+                            const target = document.getElementById(`logic-target-${idx}`);
+                            const r = target.getBoundingClientRect();
+                            if (Math.hypot(cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)) < 90) {
+                                el.dataset.locked = 'true';
+                                el.style.visibility = 'hidden';
+                                target.className = 'w-24 h-24 sm:w-32 sm:h-32 rounded-3xl bg-emerald-100 border-4 border-emerald-400 shadow-lg flex items-center justify-center animate-pop-in';
+                                target.innerHTML = `<span class="text-5xl sm:text-6xl">${p.dragEmoji}</span>`;
+                                audio.playSnapSuccess();
+                                audio.speak(p.speech);
+                                spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', p.dragEmoji], 8);
+                                solved++;
+                                if (solved === sub.pairs.length) {
+                                    setTimeout(() => celebrateSubgameWin(), 650);
+                                }
+                                return true;
+                            }
+                            audio.playGentleTryAgain();
+                            return false;
+                        }
+                    });
+                    bottomRow.appendChild(piece);
+                });
+            } else if (sub.mode === 'odd') {
+                setInstruction(sub.instruction);
+                const cards = [...sub.items].sort(() => Math.random() - 0.5);
+
+                stage.innerHTML = `
+                    <div class="w-full max-w-xl flex-1 flex items-center justify-center">
+                        <div id="odd-grid" class="grid grid-cols-2 gap-4 sm:gap-6 w-full"></div>
+                    </div>
+                `;
+
+                const grid = document.getElementById('odd-grid');
+                cards.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = 'bimi-card h-36 sm:h-44 bg-white rounded-[2.2rem] border-4 border-purple-300 flex items-center justify-center text-7xl sm:text-8xl';
+                    btn.textContent = c.emoji;
+                    btn.onclick = () => {
+                        if (c.isOdd) {
+                            btn.classList.add('bg-emerald-100', 'border-emerald-400', 'animate-pop-in');
+                            celebrateSubgameWin(`Helt rätt! ${c.name} hör inte hemma!`);
+                        } else {
+                            btn.classList.remove('animate-wobble');
+                            void btn.offsetWidth;
+                            btn.classList.add('animate-wobble');
+                            audio.playGentleTryAgain();
+                            audio.speak('Försök igen!');
+                        }
+                    };
+                    grid.appendChild(btn);
+                });
+            } else if (sub.mode === 'pattern') {
+                setInstruction(sub.instruction);
+                stage.innerHTML = `
+                    <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b from-sky-200 to-emerald-200 border-4 border-white shadow-xl flex flex-col items-center justify-around p-3">
+                        <div class="flex items-center justify-center gap-1.5 sm:gap-2.5 flex-wrap">
+                            <span class="text-5xl">🚂</span>
+                            ${sub.seq.map(item => `
+                                <div class="w-16 h-16 sm:w-20 sm:h-20 bg-amber-100 rounded-2xl border-4 border-amber-400 flex items-center justify-center text-4xl sm:text-5xl shadow">
+                                    ${item}
+                                </div>
+                            `).join('')}
+                            <div id="pat-mystery" class="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-2xl border-4 border-dashed border-rose-400 flex items-center justify-center text-3xl font-bold text-rose-400 animate-pulse-glow">?</div>
+                        </div>
+                        <div id="pat-options" class="flex items-center justify-center gap-4"></div>
+                    </div>
+                `;
+
+                const opts = [
+                    { emoji: sub.answer, ok: true },
+                    ...sub.wrong.map(w => ({ emoji: w, ok: false }))
+                ].sort(() => Math.random() - 0.5);
+
+                const optsEl = document.getElementById('pat-options');
+                opts.forEach(o => {
+                    const btn = document.createElement('button');
+                    btn.className = 'bimi-card w-22 h-22 sm:w-26 sm:h-26 bg-white rounded-3xl border-4 border-sky-300 flex items-center justify-center text-5xl sm:text-6xl';
+                    btn.textContent = o.emoji;
+                    btn.onclick = () => {
+                        if (o.ok) {
+                            const box = document.getElementById('pat-mystery');
+                            box.classList.remove('border-dashed', 'animate-pulse-glow');
+                            box.classList.add('bg-emerald-100', 'border-emerald-400', 'animate-pop-in');
+                            box.textContent = o.emoji;
+                            celebrateSubgameWin('Tuff-tuff! Helt rätt!');
+                        } else {
+                            btn.classList.remove('animate-wobble');
+                            void btn.offsetWidth;
+                            btn.classList.add('animate-wobble');
+                            audio.playGentleTryAgain();
+                        }
+                    };
+                    optsEl.appendChild(btn);
+                });
+            } else if (sub.mode === 'memory') {
+                const deck = [...sub.emojis, ...sub.emojis].sort(() => Math.random() - 0.5);
+                let flipped = [];
+                let matched = 0;
+                let lock = false;
+                setInstruction(sub.instruction);
+
+                const cols = sub.emojis.length === 2 ? 'grid-cols-2' : 'grid-cols-3';
+                stage.innerHTML = `
+                    <div class="w-full max-w-xl flex-1 flex items-center justify-center">
+                        <div id="mem-grid" class="grid ${cols} gap-3 sm:gap-5 w-full"></div>
+                    </div>
+                `;
+
+                const grid = document.getElementById('mem-grid');
+                deck.forEach(em => {
+                    const card = document.createElement('button');
+                    card.className = 'bimi-card h-32 sm:h-40 bg-gradient-to-b from-amber-300 to-amber-400 rounded-3xl border-4 border-white flex items-center justify-center text-5xl sm:text-6xl font-bold text-white';
+                    card.textContent = '⭐';
+                    card.dataset.emoji = em;
+                    card.onclick = () => {
+                        if (lock || card.dataset.flipped === 'true') return;
+                        audio.unlock();
+                        audio.playPop(560);
+                        card.dataset.flipped = 'true';
+                        card.className = 'h-32 sm:h-40 bg-white rounded-3xl border-4 border-amber-300 shadow-md flex items-center justify-center text-5xl sm:text-6xl animate-pop-in';
+                        card.textContent = em;
+                        flipped.push(card);
+
+                        if (flipped.length === 2) {
+                            lock = true;
+                            const [c1, c2] = flipped;
+                            if (c1.dataset.emoji === c2.dataset.emoji) {
+                                audio.playSnapSuccess();
+                                const r = c2.getBoundingClientRect();
+                                spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['⭐', em], 8);
+                                matched++;
+                                flipped = [];
+                                lock = false;
+                                if (matched === sub.emojis.length) {
+                                    setTimeout(() => celebrateSubgameWin('Alla tvillingar hittade!'), 600);
+                                }
+                            } else {
+                                setTimeout(() => {
+                                    audio.playGentleTryAgain();
+                                    [c1, c2].forEach(c => {
+                                        c.dataset.flipped = 'false';
+                                        c.className = 'bimi-card h-32 sm:h-40 bg-gradient-to-b from-amber-300 to-amber-400 rounded-3xl border-4 border-white flex items-center justify-center text-5xl sm:text-6xl font-bold text-white';
+                                        c.textContent = '⭐';
+                                    });
+                                    flipped = [];
+                                    lock = false;
+                                }, 800);
+                            }
+                        }
+                    };
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        /**
+         * ============================================================================
+         * SPELMOTOR 12: BAKA & LAGA MAT (10 Recept i 3 roliga steg + ät upp!)
+         * ============================================================================
+         */
+        function runCookingRecipe(stage, sub) {
+            let step = 0;
+
+            stage.innerHTML = `
+                <div class="w-full max-w-2xl flex-1 my-1 rounded-[2rem] bg-gradient-to-b from-pink-100 to-amber-100 border-4 border-white shadow-xl flex flex-col items-center justify-between p-4">
+                    <div id="dish-stage" class="relative w-48 h-48 sm:w-56 sm:h-56 bg-white/85 rounded-full border-4 border-amber-300 shadow-inner flex flex-col items-center justify-center my-auto cursor-pointer">
+                        <span id="dish-base" class="text-7xl sm:text-8xl">${sub.baseEmoji}</span>
+                        <div id="dish-toppings" class="flex gap-2 mt-1 min-h-[2.5rem] text-3xl sm:text-4xl"></div>
+                    </div>
+                    <div id="recipe-choices" class="flex items-center justify-center gap-3 sm:gap-5"></div>
+                </div>
+            `;
+
+            const choicesEl = document.getElementById('recipe-choices');
+            const toppingsEl = document.getElementById('dish-toppings');
+
+            function renderStep() {
+                choicesEl.innerHTML = '';
+                if (step < sub.steps.length) {
+                    const currentStep = sub.steps[step];
+                    setInstruction(currentStep.prompt);
+                    currentStep.options.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.className = 'bimi-card w-22 h-22 sm:w-26 sm:h-26 bg-white rounded-3xl border-4 border-rose-300 flex flex-col items-center justify-center p-1';
+                        btn.innerHTML = `<span class="text-4xl sm:text-5xl">${opt.emoji}</span><span class="text-xs font-bold text-slate-700">${opt.name}</span>`;
+                        btn.onclick = () => {
+                            audio.playSnapSuccess();
+                            audio.speak(opt.name);
+                            const badge = document.createElement('span');
+                            badge.className = 'animate-pop-in';
+                            badge.textContent = opt.emoji;
+                            toppingsEl.appendChild(badge);
+                            const r = document.getElementById('dish-stage').getBoundingClientRect();
+                            spawnConfetti(r.left + r.width / 2, r.top + r.height / 2, ['✨', opt.emoji], 7);
+                            step++;
+                            renderStep();
+                        };
+                        choicesEl.appendChild(btn);
+                    });
+                } else {
+                    setInstruction(`Mums! Tryck på ${sub.title.toLowerCase()} för att smaka!`);
+                    const eatBtn = document.createElement('button');
+                    eatBtn.className = 'bimi-card px-8 py-3 bg-rose-400 text-white font-bold text-xl sm:text-2xl rounded-full border-4 border-white animate-pulse-glow';
+                    eatBtn.textContent = `😋 Smaka på ${sub.title}!`;
+                    const finish = () => {
+                        audio.playChomp();
+                        celebrateSubgameWin('Mums vad gott det blev!');
+                    };
+                    eatBtn.onclick = finish;
+                    document.getElementById('dish-stage').onclick = finish;
+                    choicesEl.appendChild(eatBtn);
+                }
+            }
+            renderStep();
+        }
+
+        /**
+         * ============================================================================
+         * KATALOG MED ALLA 12 HUVUDSPEL × 10 UNDERSPEL = 120 UNIKA LEKAR!
+         * ============================================================================
+         */
+        const MAIN_GAMES = [
+            // 1. PUSSEL-VÄRLDEN (10 pussel)
+            {
+                id: 1,
+                title: 'Pussel-världen',
+                subtitle: '10 roliga pussel',
+                icon: '🧩',
+                cardBg: 'from-amber-200 to-amber-300',
+                engine: runSilhouettePuzzle,
+                subgames: [
+                    { title: 'Bondgården', icon: '🐮', instruction: 'Lägg djuren på bondgården!', bg: 'from-sky-200 to-lime-300', pieces: [{ id: 'cow', name: 'Kon', emoji: '🐮' }, { id: 'pig', name: 'Grisen', emoji: '🐷' }, { id: 'sheep', name: 'Fåret', emoji: '🐑' }] },
+                    { title: 'Fordon', icon: '🚒', instruction: 'Lägg fordonen på rätt plats!', bg: 'from-blue-200 to-slate-300', pieces: [{ id: 'fire', name: 'Brandbilen', emoji: '🚒' }, { id: 'bus', name: 'Bussen', emoji: '🚌' }, { id: 'train', name: 'Tåget', emoji: '🚂' }] },
+                    { title: 'Havets djur', icon: '🐳', instruction: 'Lägg havsdjuren i havet!', bg: 'from-cyan-200 to-blue-400', pieces: [{ id: 'whale', name: 'Valen', emoji: '🐳' }, { id: 'octo', name: 'Bläckfisken', emoji: '🐙' }, { id: 'crab', name: 'Krabban', emoji: '🦀' }] },
+                    { title: 'Rymden', icon: '🚀', instruction: 'Lägg raketen och planeten i rymden!', bg: 'from-indigo-900 to-purple-800', pieces: [{ id: 'rocket', name: 'Raketen', emoji: '🚀' }, { id: 'planet', name: 'Planeten', emoji: '🪐' }, { id: 'ufo', name: 'Rymdskeppet', emoji: '🛸' }] },
+                    { title: 'Skogens djur', icon: '🦊', instruction: 'Hjälp djuren i skogen!', bg: 'from-emerald-200 to-green-400', pieces: [{ id: 'fox', name: 'Räven', emoji: '🦊' }, { id: 'owl', name: 'Ugglan', emoji: '🦉' }, { id: 'hedgehog', name: 'Igelkotten', emoji: '🦔' }] },
+                    { title: 'Dinosaurier', icon: '🦖', instruction: 'Lägg dinosaurierna på plats!', bg: 'from-lime-200 to-amber-200', pieces: [{ id: 'trex', name: 'Tyrannosaurus', emoji: '🦖' }, { id: 'sauro', name: 'Långhals', emoji: '🦕' }, { id: 'egg', name: 'Dinoägg', emoji: '🥚' }] },
+                    { title: 'Frukter', icon: '🍓', instruction: 'Lägg frukterna på brickan!', bg: 'from-rose-200 to-orange-200', pieces: [{ id: 'straw', name: 'Jordgubben', emoji: '🍓' }, { id: 'melon', name: 'Vattenmelonen', emoji: '🍉' }, { id: 'banana', name: 'Bananen', emoji: '🍌' }] },
+                    { title: 'Leksaker', icon: '🧸', instruction: 'Ställ leksakerna i rummet!', bg: 'from-pink-200 to-purple-200', pieces: [{ id: 'teddy', name: 'Nallen', emoji: '🧸' }, { id: 'ball', name: 'Bollen', emoji: '⚽' }, { id: 'drum', name: 'Trumman', emoji: '🥁' }] },
+                    { title: 'Väder & Natur', icon: '🌈', instruction: 'Lägg solen och regnbågen på himlen!', bg: 'from-sky-300 to-amber-100', pieces: [{ id: 'sun', name: 'Solen', emoji: '☀️' }, { id: 'rainbow', name: 'Regnbågen', emoji: '🌈' }, { id: 'cloud', name: 'Molnet', emoji: '⛅' }] },
+                    { title: 'Musikinstrument', icon: '🎸', instruction: 'Lägg instrumenten på scenen!', bg: 'from-purple-200 to-indigo-300', pieces: [{ id: 'guitar', name: 'Gitarren', emoji: '🎸' }, { id: 'trumpet', name: 'Trumpeten', emoji: '🎺' }, { id: 'violin', name: 'Fiolen', emoji: '🎻' }] }
+                ]
+            },
+
+            // 2. MINI-PIANO & LÅTAR (10 barnvisor)
+            // Notindex: 0=C, 1=D, 2=E, 3=F, 4=G, 5=A, 6=B, 7=C2
+            {
+                id: 2,
+                title: 'Mini-Piano & Låtar',
+                subtitle: '10 kända barnvisor',
+                icon: '🎹',
+                cardBg: 'from-indigo-200 to-indigo-300',
+                engine: runPianoSong,
+                subgames: [
+                    { title: 'Blinka lilla stjärna', icon: '⭐', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+                    { title: 'Björnen sover', icon: '🐻', notes: [0, 0, 0, 2, 1, 1, 1, 3, 2, 2, 1, 1, 0] },
+                    { title: 'Bä, bä vita lamm', icon: '🐑', notes: [0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+                    { title: 'Imse vimse spindel', icon: '🕷️', notes: [0, 0, 0, 1, 2, 2, 2, 1, 0, 1, 2, 0] },
+                    { title: 'Lilla snigel', icon: '🐌', notes: [4, 2, 4, 2, 4, 5, 4, 3, 1, 3, 1, 3, 4, 2] },
+                    { title: 'Broder Jakob', icon: '🔔', notes: [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4] },
+                    { title: 'Hjulen på bussen', icon: '🚌', notes: [0, 3, 3, 3, 5, 7, 5, 3, 4, 2, 0] },
+                    { title: 'Per Olsson hade en bonnagård', icon: '🚜', notes: [0, 0, 0, 4, 5, 5, 4, 2, 2, 1, 1, 0] },
+                    { title: 'Ekorrn satt i granen', icon: '🐿️', notes: [4, 2, 2, 4, 2, 2, 5, 4, 3, 2, 1] },
+                    { title: 'Ja, må han leva', icon: '🎂', notes: [0, 2, 0, 4, 2, 0, 5, 4, 3, 2, 1, 0] }
+                ]
+            },
+
+            // 3. SORTERA & MATCHA (10 lekar)
+            {
+                id: 3,
+                title: 'Sortera & Matcha',
+                subtitle: '10 sorteringslekar',
+                icon: '🌈',
+                cardBg: 'from-emerald-200 to-emerald-300',
+                engine: runSortCategory,
+                subgames: [
+                    {
+                        title: 'Liten – Mellan – Stor', icon: '🧸', instruction: 'Sortera Liten, Mellan och Stor!',
+                        buckets: [
+                            { id: 's', label: 'Liten', icon: '🔹', bg: 'bg-sky-100 border-sky-400' },
+                            { id: 'm', label: 'Mellan', icon: '🔷', bg: 'bg-amber-100 border-amber-400' },
+                            { id: 'l', label: 'Stor', icon: '🔶', bg: 'bg-rose-100 border-rose-400' }
+                        ],
+                        items: [
+                            { emoji: '🧸', name: 'Liten nalle', bucket: 's', emojiClass: 'text-2xl' },
+                            { emoji: '🧸', name: 'Mellan nalle', bucket: 'm', emojiClass: 'text-4xl' },
+                            { emoji: '🧸', name: 'Stor nalle', bucket: 'l', emojiClass: 'text-6xl' }
+                        ]
+                    },
+                    {
+                        title: 'Färgsortering', icon: '🎨', instruction: 'Sortera efter färg: Röd, Gul och Grön!',
+                        buckets: [
+                            { id: 'r', label: 'Röd', icon: '🔴', bg: 'bg-rose-100 border-rose-400' },
+                            { id: 'y', label: 'Gul', icon: '🟡', bg: 'bg-amber-100 border-amber-400' },
+                            { id: 'g', label: 'Grön', icon: '🟢', bg: 'bg-emerald-100 border-emerald-400' }
+                        ],
+                        items: [
+                            { emoji: '🍎', name: 'Rött äpple', bucket: 'r' },
+                            { emoji: '🍌', name: 'Gul banan', bucket: 'y' },
+                            { emoji: '🐸', name: 'Grön groda', bucket: 'g' }
+                        ]
+                    },
+                    {
+                        title: 'Formsortering', icon: '🔺', instruction: 'Sortera Bollen, Paketet och Pizzan!',
+                        buckets: [
+                            { id: 'c', label: 'Cirkel', icon: '⭕', bg: 'bg-rose-100 border-rose-400' },
+                            { id: 'sq', label: 'Fyrkant', icon: '🟥', bg: 'bg-sky-100 border-sky-400' },
+                            { id: 'tr', label: 'Triangel', icon: '🔺', bg: 'bg-emerald-100 border-emerald-400' }
+                        ],
+                        items: [
+                            { emoji: '⚽', name: 'Rund boll', bucket: 'c' },
+                            { emoji: '🎁', name: 'Fyrkantigt paket', bucket: 'sq' },
+                            { emoji: '🍕', name: 'Trekantig pizza', bucket: 'tr' }
+                        ]
+                    },
+                    {
+                        title: 'Frukt eller Grönsak', icon: '🥕', instruction: 'Lägg frukt och grönsaker i rätt korg!',
+                        buckets: [
+                            { id: 'fr', label: 'Frukt', icon: '🍎', bg: 'bg-rose-100 border-rose-400' },
+                            { id: 've', label: 'Grönsak', icon: '🥦', bg: 'bg-emerald-100 border-emerald-400' }
+                        ],
+                        items: [
+                            { emoji: '🍌', name: 'Banan', bucket: 'fr' },
+                            { emoji: '🍓', name: 'Jordgubbe', bucket: 'fr' },
+                            { emoji: '🥕', name: 'Morot', bucket: 've' },
+                            { emoji: '🥒', name: 'Gurka', bucket: 've' }
+                        ]
+                    },
+                    {
+                        title: 'Flyger eller Simmar', icon: '🐳', instruction: 'Vem flyger i luften och vem simmar i havet?',
+                        buckets: [
+                            { id: 'fly', label: 'Flyger', icon: '☁️', bg: 'bg-sky-100 border-sky-400' },
+                            { id: 'swim', label: 'Simmar', icon: '🌊', bg: 'bg-cyan-100 border-cyan-500' }
+                        ],
+                        items: [
+                            { emoji: '🦋', name: 'Fjäril', bucket: 'fly' },
+                            { emoji: '🦉', name: 'Uggla', bucket: 'fly' },
+                            { emoji: '🐠', name: 'Fisk', bucket: 'swim' },
+                            { emoji: '🐳', name: 'Val', bucket: 'swim' }
+                        ]
+                    },
+                    {
+                        title: 'Kallt eller Varmt', icon: '❄️', instruction: 'Sortera vad som är kallt och vad som är varmt!',
+                        buckets: [
+                            { id: 'cold', label: 'Kallt', icon: '❄️', bg: 'bg-sky-100 border-sky-400' },
+                            { id: 'hot', label: 'Varmt', icon: '🔥', bg: 'bg-orange-100 border-orange-400' }
+                        ],
+                        items: [
+                            { emoji: '🍦', name: 'Glass', bucket: 'cold' },
+                            { emoji: '⛄', name: 'Snögubbe', bucket: 'cold' },
+                            { emoji: '☀️', name: 'Sol', bucket: 'hot' },
+                            { emoji: '☕', name: 'Varm choklad', bucket: 'hot' }
+                        ]
+                    },
+                    {
+                        title: 'Tungt eller Lätt', icon: '🐘', instruction: 'Vad är tungt och vad är lätt?',
+                        buckets: [
+                            { id: 'heavy', label: 'Tungt', icon: '🏋️', bg: 'bg-slate-200 border-slate-500' },
+                            { id: 'light', label: 'Lätt', icon: '🪶', bg: 'bg-amber-100 border-amber-400' }
+                        ],
+                        items: [
+                            { emoji: '🐘', name: 'Elefant', bucket: 'heavy' },
+                            { emoji: '🚜', name: 'Traktor', bucket: 'heavy' },
+                            { emoji: '🎈', name: 'Ballong', bucket: 'light' },
+                            { emoji: '🦋', name: 'Fjäril', bucket: 'light' }
+                        ]
+                    },
+                    {
+                        title: 'Mjukt eller Hårt', icon: '🧸', instruction: 'Sortera mjuka och hårda saker!',
+                        buckets: [
+                            { id: 'soft', label: 'Mjukt', icon: '☁️', bg: 'bg-pink-100 border-pink-400' },
+                            { id: 'hard', label: 'Hårt', icon: '🪨', bg: 'bg-stone-200 border-stone-500' }
+                        ],
+                        items: [
+                            { emoji: '🧸', name: 'Nalle', bucket: 'soft' },
+                            { emoji: '🧶', name: 'Garnnystan', bucket: 'soft' },
+                            { emoji: '🔨', name: 'Hammare', bucket: 'hard' },
+                            { emoji: '🧱', name: 'Tegelsten', bucket: 'hard' }
+                        ]
+                    },
+                    {
+                        title: 'Väg eller Luft', icon: '🚗', instruction: 'Kör fordonet på vägen eller flyger det i luften?',
+                        buckets: [
+                            { id: 'road', label: 'På vägen', icon: '🛣️', bg: 'bg-slate-200 border-slate-500' },
+                            { id: 'air', label: 'I luften', icon: '🌤️', bg: 'bg-sky-100 border-sky-400' }
+                        ],
+                        items: [
+                            { emoji: '🚗', name: 'Bil', bucket: 'road' },
+                            { emoji: '🚌', name: 'Buss', bucket: 'road' },
+                            { emoji: '✈️', name: 'Flygplan', bucket: 'air' },
+                            { emoji: '🚁', name: 'Helikopter', bucket: 'air' }
+                        ]
+                    },
+                    {
+                        title: 'Natt eller Dag', icon: '🌙', instruction: 'Vad hör till dagen och vad hör till natten?',
+                        buckets: [
+                            { id: 'day', label: 'Dag', icon: '☀️', bg: 'bg-amber-100 border-amber-400' },
+                            { id: 'night', label: 'Natt', icon: '🌙', bg: 'bg-indigo-200 border-indigo-500' }
+                        ],
+                        items: [
+                            { emoji: '🌻', name: 'Solros', bucket: 'day' },
+                            { emoji: '🕶️', name: 'Solglasögon', bucket: 'day' },
+                            { emoji: '⭐', name: 'Stjärna', bucket: 'night' },
+                            { emoji: '🦉', name: 'Uggla', bucket: 'night' }
+                        ]
+                    }
+                ]
+            },
+
+            // 4. MATA BJÖRNEN (10 utmaningar 1–10)
+            {
+                id: 4,
+                title: 'Mata Björnen',
+                subtitle: '10 räkne-måltider',
+                icon: '🍎',
+                cardBg: 'from-rose-200 to-rose-300',
+                engine: runFeedBear,
+                subgames: [
+                    { title: '1 Äpple', icon: '🍎', count: 1, singular: 'äpple', plural: 'äpplen', emojis: ['🍎'] },
+                    { title: '2 Jordgubbar', icon: '🍓', count: 2, singular: 'jordgubbe', plural: 'jordgubbar', emojis: ['🍓'] },
+                    { title: '3 Bananer', icon: '🍌', count: 3, singular: 'banan', plural: 'bananer', emojis: ['🍌'] },
+                    { title: '4 Morötter', icon: '🥕', count: 4, singular: 'morot', plural: 'morötter', emojis: ['🥕'] },
+                    { title: '5 Blåbär', icon: '🫐', count: 5, singular: 'blåbär', plural: 'blåbär', emojis: ['🫐'] },
+                    { title: '6 Kex', icon: '🍪', count: 6, singular: 'kex', plural: 'kex', emojis: ['🍪'] },
+                    { title: '7 Vattenmeloner', icon: '🍉', count: 7, singular: 'vattenmelon', plural: 'vattenmeloner', emojis: ['🍉'] },
+                    { title: '8 Päron', icon: '🍐', count: 8, singular: 'päron', plural: 'päron', emojis: ['🍐'] },
+                    { title: '9 Pannkakor', icon: '🥞', count: 9, singular: 'pannkaka', plural: 'pannkakor', emojis: ['🥞'] },
+                    { title: '10 Fruktsallad', icon: '🥗', count: 10, singular: 'fruktbit', plural: 'fruktbitar', emojis: ['🍎', '🍌', '🍓', '🍇', '🍊'] }
+                ]
+            },
+
+            // 5. KLÄ PÅ DJUREN (10 teman)
+            {
+                id: 5,
+                title: 'Klä på Djuren',
+                subtitle: '10 roliga teman',
+                icon: '👕',
+                cardBg: 'from-sky-200 to-sky-300',
+                engine: runDressAnimal,
+                subgames: [
+                    { title: 'Solig sommardag', icon: '☀️', animalEmoji: '🐻', sceneIcon: '☀️', bg: 'from-sky-300 to-amber-200', instruction: 'Soligt! Ge björnen T-shirt och solglasögon!', needed: [{ emoji: '👕', name: 'T-shirt' }, { emoji: '🕶️', name: 'Solglasögon' }], wrong: [{ emoji: '🧣', name: 'Halsduk' }, { emoji: '🧤', name: 'Vantar' }], winText: 'Redo för solen!' },
+                    { title: 'Snö & Vinter', icon: '❄️', animalEmoji: '🐻', sceneIcon: '❄️', bg: 'from-slate-300 to-white', instruction: 'Det snöar! Ge björnen halsduk och vantar!', needed: [{ emoji: '🧣', name: 'Halsduk' }, { emoji: '🧤', name: 'Vantar' }], wrong: [{ emoji: '🩳', name: 'Shorts' }, { emoji: '🕶️', name: 'Solglasögon' }], winText: 'Varmt och skönt!' },
+                    { title: 'Regnväder', icon: '🌧️', animalEmoji: '🐸', sceneIcon: '🌧️', bg: 'from-slate-400 to-sky-200', instruction: 'Det regnar! Ge grodan stövlar och paraply!', needed: [{ emoji: '👢', name: 'Stövlar' }, { emoji: '☂️', name: 'Paraply' }], wrong: [{ emoji: '👑', name: 'Krona' }, { emoji: '🎸', name: 'Gitarr' }], winText: 'Plask i pölarna!' },
+                    { title: 'Kalas & Party', icon: '🎉', animalEmoji: '🐰', sceneIcon: '🎈', bg: 'from-pink-200 to-purple-200', instruction: 'Kalas! Ge kaninen partyhatt och present!', needed: [{ emoji: '🥳', name: 'Partyhatt' }, { emoji: '🎁', name: 'Present' }], wrong: [{ emoji: '🤿', name: 'Cyklop' }, { emoji: '🧹', name: 'Kvast' }], winText: 'Hurra för kalaset!' },
+                    { title: 'Sängdags', icon: '🌙', animalEmoji: '🐱', sceneIcon: '🌙', bg: 'from-indigo-900 to-purple-800', instruction: 'Dags att sova! Ge katten nalle och kudde!', needed: [{ emoji: '🧸', name: 'Nalle' }, { emoji: '🛏️', name: 'Kudde' }], wrong: [{ emoji: '⚽', name: 'Fotboll' }, { emoji: '🎺', name: 'Trumpet' }], winText: 'God natt lilla katt!' },
+                    { title: 'Strand & Bad', icon: '🏖️', animalEmoji: '🐶', sceneIcon: '🏖️', bg: 'from-cyan-200 to-amber-200', instruction: 'Vi ska bada! Ge hunden badring och hink!', needed: [{ emoji: '🛟', name: 'Badring' }, { emoji: '🪣', name: 'Sandhink' }], wrong: [{ emoji: '🧥', name: 'Vinterjacka' }, { emoji: '🎿', name: 'Skidor' }], winText: 'Kul på stranden!' },
+                    { title: 'Rymdäventyr', icon: '🚀', animalEmoji: '🐵', sceneIcon: '🪐', bg: 'from-slate-900 to-indigo-800', instruction: 'Ut i rymden! Ge apan hjälm och raket!', needed: [{ emoji: '🪖', name: 'Hjälm' }, { emoji: '🚀', name: 'Raket' }], wrong: [{ emoji: '☂️', name: 'Paraply' }, { emoji: '🥕', name: 'Morot' }], winText: 'Mot stjärnorna!' },
+                    { title: 'Kock i köket', icon: '👨‍🍳', animalEmoji: '🐷', sceneIcon: '🍳', bg: 'from-amber-100 to-orange-200', instruction: 'Dags att laga mat! Ge grisen stekpanna och slev!', needed: [{ emoji: '🍳', name: 'Stekpanna' }, { emoji: '🥄', name: 'Slev' }], wrong: [{ emoji: '⚽', name: 'Boll' }, { emoji: '🧢', name: 'Keps' }], winText: 'Mästerkocken!' },
+                    { title: 'Brandman', icon: '🚒', animalEmoji: '🦁', sceneIcon: '🚒', bg: 'from-red-200 to-amber-200', instruction: 'Hjälp lejonet med brandbil och vattenslang!', needed: [{ emoji: '🚒', name: 'Brandbil' }, { emoji: '💦', name: 'Vatten' }], wrong: [{ emoji: '🧁', name: 'Cupcake' }, { emoji: '🎻', name: 'Fiol' }], winText: 'Vilken hjälte!' },
+                    { title: 'Kung & Drottning', icon: '👑', animalEmoji: '🦊', sceneIcon: '🏰', bg: 'from-purple-200 to-amber-200', instruction: 'Gör räven kunglig med krona och diamant!', needed: [{ emoji: '👑', name: 'Krona' }, { emoji: '💎', name: 'Diamant' }], wrong: [{ emoji: '👢', name: 'Stövlar' }, { emoji: '🥦', name: 'Broccoli' }], winText: 'Länge leve kungen!' }
+                ]
+            },
+
+            // 6. BADA & TVÄTTA (10 smutsiga djur/saker)
+            {
+                id: 6,
+                title: 'Bada & Tvätta',
+                subtitle: '10 smutsiga vänner',
+                icon: '🧼',
+                cardBg: 'from-cyan-200 to-cyan-300',
+                engine: runWashItem,
+                subgames: [
+                    { title: 'Lerig Gris', icon: '🐷', name: 'Grisen', emoji: '🐷', dirtEmoji: '🟫' },
+                    { title: 'Dammig Hund', icon: '🐶', name: 'Hunden', emoji: '🐶', dirtEmoji: '🍂' },
+                    { title: 'Kladdig Katt', icon: '🐱', name: 'Katten', emoji: '🐱', dirtEmoji: '🍯' },
+                    { title: 'Sotig Björn', icon: '🐻', name: 'Björnen', emoji: '🐻', dirtEmoji: '⬛' },
+                    { title: 'Smutsig Bil', icon: '🚗', name: 'Bilen', emoji: '🚗', dirtEmoji: '🟫' },
+                    { title: 'Lerig Traktor', icon: '🚜', name: 'Traktorn', emoji: '🚜', dirtEmoji: '🟫' },
+                    { title: 'Sandig Elefant', icon: '🐘', name: 'Elefanten', emoji: '🐘', dirtEmoji: '🟨' },
+                    { title: 'Kladdig Apa', icon: '🐵', name: 'Apan', emoji: '🐵', dirtEmoji: '🍌' },
+                    { title: 'Lerig Flodhäst', icon: '🦛', name: 'Flodhästen', emoji: '🦛', dirtEmoji: '🟫' },
+                    { title: 'Dammig Dinosaurie', icon: '🦖', name: 'Dinosaurien', emoji: '🦖', dirtEmoji: '🌿' }
+                ]
+            },
+
+            // 7. BYGG & PUSSLA IHOP (10 byggen)
+            {
+                id: 7,
+                title: 'Bygg & Pussla Ihop',
+                subtitle: '10 byggen bit för bit',
+                icon: '🏗️',
+                cardBg: 'from-orange-200 to-orange-300',
+                engine: runStackBuilder,
+                subgames: [
+                    { title: 'Rymdraket', icon: '🚀', bg: 'from-indigo-900 to-purple-800', parts: [{ label: 'Eld & Motor', emoji: '🔥' }, { label: 'Raketkropp', emoji: '🛸' }, { label: 'Rakettopp', emoji: '🚀' }] },
+                    { title: 'Snögubbe', icon: '⛄', bg: 'from-sky-200 to-white', parts: [{ label: 'Stora bollen', emoji: '⚪' }, { label: 'Mellanbollen', emoji: '❄️' }, { label: 'Huvud & Hatt', emoji: '⛄' }] },
+                    { title: 'Lokomotiv', icon: '🚂', bg: 'from-sky-200 to-lime-200', parts: [{ label: 'Sista vagnen', emoji: '🚃' }, { label: 'Kol-vagnen', emoji: '🚋' }, { label: 'Loket', emoji: '🚂' }] },
+                    { title: 'Borg & Slott', icon: '🏰', bg: 'from-amber-100 to-rose-200', parts: [{ label: 'Slottsmur', emoji: '🧱' }, { label: 'Stora porten', emoji: '🏛️' }, { label: 'Torn & Flagga', emoji: '🏰' }] },
+                    { title: 'Segelbåt', icon: '⛵', bg: 'from-sky-200 to-blue-400', parts: [{ label: 'Vågorna', emoji: '🌊' }, { label: 'Båtskrov', emoji: '🛶' }, { label: 'Seglet', emoji: '⛵' }] },
+                    { title: 'Glass i strut', icon: '🍦', bg: 'from-pink-100 to-amber-100', parts: [{ label: 'Våffelstrut', emoji: '🧇' }, { label: 'Glasskula', emoji: '🍨' }, { label: 'Körsbär', emoji: '🍒' }] },
+                    { title: 'Hus med tak', icon: '🏡', bg: 'from-sky-200 to-emerald-200', parts: [{ label: 'Husgrund', emoji: '🟫' }, { label: 'Vägg & Dörr', emoji: '🚪' }, { label: 'Tak & Skorsten', emoji: '🏡' }] },
+                    { title: 'Robot', icon: '🤖', bg: 'from-slate-200 to-cyan-200', parts: [{ label: 'Robotfötter', emoji: '🦾' }, { label: 'Robotmage', emoji: '📟' }, { label: 'Robothuvud', emoji: '🤖' }] },
+                    { title: 'Födelsedagstårta', icon: '🎂', bg: 'from-rose-100 to-purple-100', parts: [{ label: 'Tårtbotten', emoji: '🍰' }, { label: 'Grädde & Bär', emoji: '🍓' }, { label: 'Tårtljus', emoji: '🎂' }] },
+                    { title: 'Regnbågspussel', icon: '🌈', bg: 'from-sky-200 to-amber-100', parts: [{ label: 'Grön äng', emoji: '🌿' }, { label: 'Regnbåge', emoji: '🌈' }, { label: 'Glad Sol', emoji: '☀️' }] }
+                ]
+            },
+
+            // 8. DJURENS VÄRLD & LÄTEN (10 miljöer)
+            {
+                id: 8,
+                title: 'Djurens Värld',
+                subtitle: '10 miljöer & läten',
+                icon: '🦁',
+                cardBg: 'from-lime-200 to-lime-300',
+                engine: runAnimalWorld,
+                subgames: [
+                    { title: 'Bondgården', icon: '🐮', bg: 'from-sky-200 to-lime-300', animals: [{ emoji: '🐮', name: 'Kon', sound: 'Muuuu!', freq: 180 }, { emoji: '🐷', name: 'Grisen', sound: 'Nöff nöff!', freq: 240 }, { emoji: '🐑', name: 'Fåret', sound: 'Bäää!', freq: 310 }, { emoji: '🐔', name: 'Hönan', sound: 'Kackelack!', freq: 440 }] },
+                    { title: 'Svenska skogen', icon: '🦊', bg: 'from-emerald-200 to-green-400', animals: [{ emoji: '🦊', name: 'Räven', sound: 'Yip-yip!', freq: 420 }, { emoji: '🐻', name: 'Björnen', sound: 'Grrrr!', freq: 150 }, { emoji: '🦉', name: 'Ugglan', sound: 'Ho-ho!', freq: 340 }, { emoji: '🐿️', name: 'Ekorren', sound: 'Tjatter!', freq: 560 }] },
+                    { title: 'Savannen', icon: '🦁', bg: 'from-amber-200 to-orange-300', animals: [{ emoji: '🦁', name: 'Lejonet', sound: 'Roooaaar!', freq: 160 }, { emoji: '🐘', name: 'Elefanten', sound: 'Tut-tuuut!', freq: 220 }, { emoji: '🦒', name: 'Giraffen', sound: 'Mums blad!', freq: 360 }, { emoji: '🦓', name: 'Zebran', sound: 'Gnägg!', freq: 460 }] },
+                    { title: 'Djungeln', icon: '🐵', bg: 'from-lime-300 to-emerald-500', animals: [{ emoji: '🐵', name: 'Apan', sound: 'Oo-oo-aa-aa!', freq: 480 }, { emoji: '🦜', name: 'Papegojan', sound: 'Kraa-kraa!', freq: 580 }, { emoji: '🐅', name: 'Tigern', sound: 'Grrrr!', freq: 170 }, { emoji: '🐸', name: 'Grodan', sound: 'Kvack kvack!', freq: 290 }] },
+                    { title: 'Havet', icon: '🐳', bg: 'from-cyan-200 to-blue-400', animals: [{ emoji: '🐳', name: 'Valen', sound: 'Swoosh!', freq: 190 }, { emoji: '🐬', name: 'Delfinen', sound: 'Klick-klick!', freq: 620 }, { emoji: '🐙', name: 'Bläckfisken', sound: 'Blubb blubb!', freq: 320 }, { emoji: '🦀', name: 'Krabban', sound: 'Knips knips!', freq: 450 }] },
+                    { title: 'Arktis & Snön', icon: '🐧', bg: 'from-sky-100 to-cyan-200', animals: [{ emoji: '🐧', name: 'Pingvinen', sound: 'Kvack!', freq: 410 }, { emoji: '🐻‍❄️', name: 'Isbjörnen', sound: 'Brumm!', freq: 165 }, { emoji: '🦭', name: 'Sälen', sound: 'Arf arf!', freq: 330 }, { emoji: '🐋', name: 'Vitvalen', sound: 'Sjunger!', freq: 510 }] },
+                    { title: 'Trädgården', icon: '🐝', bg: 'from-lime-200 to-yellow-200', animals: [{ emoji: '🐝', name: 'Biet', sound: 'Bzzzzz!', freq: 520 }, { emoji: '🐞', name: 'Nyckelpigan', sound: 'Tick-tack!', freq: 600 }, { emoji: '🦋', name: 'Fjärilen', sound: 'Fladder!', freq: 660 }, { emoji: '🐌', name: 'Snigeln', sound: 'Smyger!', freq: 280 }] },
+                    { title: 'Nattens djur', icon: '🦉', bg: 'from-indigo-900 to-purple-800', animals: [{ emoji: '🦉', name: 'Ugglan', sound: 'Ho-hooo!', freq: 330 }, { emoji: '🦇', name: 'Fladdermusen', sound: 'Pip-pip!', freq: 680 }, { emoji: '🐺', name: 'Vargen', sound: 'Auuuuuu!', freq: 210 }, { emoji: '🦔', name: 'Igelkotten', sound: 'Sniff sniff!', freq: 470 }] },
+                    { title: 'Husdjur hemma', icon: '🐶', bg: 'from-amber-100 to-rose-200', animals: [{ emoji: '🐶', name: 'Hunden', sound: 'Voff voff!', freq: 260 }, { emoji: '🐱', name: 'Katten', sound: 'Mjaaaau!', freq: 440 }, { emoji: '🐰', name: 'Kaninen', sound: 'Skutt skutt!', freq: 540 }, { emoji: '🐹', name: 'Hamstern', sound: 'Pip!', freq: 640 }] },
+                    { title: 'Stora Djurorkestern', icon: '🎶', bg: 'from-purple-200 to-pink-200', animals: [{ emoji: '🐸', name: 'Bas-grodan', sound: 'Boing!', freq: 196 }, { emoji: '🐱', name: 'Fiol-katten', sound: 'Mjau-ton!', freq: 293 }, { emoji: '🐶', name: 'Trumpet-hunden', sound: 'Voff-ton!', freq: 392 }, { emoji: '🦉', name: 'Flöjt-ugglan', sound: 'Ho-ton!', freq: 523 }] }
+                ]
+            },
+
+            // 9. MÅLARBOKEN (10 motiv)
+            {
+                id: 9,
+                title: 'Målarboken',
+                subtitle: '10 roliga motiv',
+                icon: '🎨',
+                cardBg: 'from-pink-200 to-pink-300',
+                engine: runColoringBook,
+                subgames: [
+                    { title: 'Glad Björn', icon: '🐻', svg: '<circle data-paintable="true" cx="65" cy="48" r="22" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="175" cy="48" r="22" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="120" cy="100" r="65" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><ellipse data-paintable="true" cx="120" cy="118" rx="30" ry="22" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle cx="98" cy="86" r="6" fill="#1E293B"/><circle cx="142" cy="86" r="6" fill="#1E293B"/><ellipse cx="120" cy="108" rx="10" ry="7" fill="#1E293B"/>' },
+                    { title: 'Snabb Raket', icon: '🚀', svg: '<polygon data-paintable="true" points="120,15 160,65 80,65" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><rect data-paintable="true" x="80" y="65" width="80" height="80" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="80,105 45,145 80,145" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="160,105 195,145 160,145" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="120" cy="100" r="18" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' },
+                    { title: 'Söt Kattunge', icon: '🐱', svg: '<polygon data-paintable="true" points="65,65 85,20 105,55" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="175,65 155,20 135,55" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><ellipse data-paintable="true" cx="120" cy="105" rx="62" ry="54" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="112,108 128,108 120,118" fill="#F1F5F9" stroke="#334155" stroke-width="3"/><circle cx="96" cy="92" r="6" fill="#1E293B"/><circle cx="144" cy="92" r="6" fill="#1E293B"/>' },
+                    { title: 'Färgglad Fjäril', icon: '🦋', svg: '<ellipse data-paintable="true" cx="72" cy="68" rx="42" ry="34" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><ellipse data-paintable="true" cx="168" cy="68" rx="42" ry="34" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><ellipse data-paintable="true" cx="78" cy="128" rx="34" ry="28" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><ellipse data-paintable="true" cx="162" cy="128" rx="34" ry="28" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><rect data-paintable="true" x="110" y="38" width="20" height="118" rx="10" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' },
+                    { title: 'Stor Lastbil', icon: '🚚', svg: '<rect data-paintable="true" x="25" y="48" width="115" height="82" rx="8" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="140,72 195,72 212,102 212,130 140,130" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="68" cy="142" r="22" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="176" cy="142" r="22" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' },
+                    { title: 'Glad Fisk', icon: '🐠', svg: '<polygon data-paintable="true" points="165,95 218,52 218,138" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><ellipse data-paintable="true" cx="105" cy="95" rx="72" ry="48" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="95,47 125,22 135,48" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle cx="62" cy="84" r="7" fill="#1E293B"/>' },
+                    { title: 'Sagans Slott', icon: '🏰', svg: '<rect data-paintable="true" x="45" y="75" width="40" height="95" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><rect data-paintable="true" x="155" y="75" width="40" height="95" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><rect data-paintable="true" x="85" y="95" width="70" height="75" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="65,35 38,75 92,75" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><polygon data-paintable="true" points="175,35 148,75 202,75" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' },
+                    { title: 'Glassbägare', icon: '🍨', svg: '<polygon data-paintable="true" points="80,105 160,105 120,178" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="98" cy="88" r="28" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="142" cy="88" r="28" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="120" cy="54" r="26" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' },
+                    { title: 'Dinosaurie', icon: '🦕', svg: '<ellipse data-paintable="true" cx="128" cy="118" rx="58" ry="36" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><path data-paintable="true" d="M78,108 Q58,45 84,32 Q105,32 98,95 Z" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><rect data-paintable="true" x="92" y="145" width="22" height="32" rx="6" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><rect data-paintable="true" x="142" y="145" width="22" height="32" rx="6" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' },
+                    { title: 'Regnbåge & Sol', icon: '🌈', svg: '<path data-paintable="true" d="M30,155 A90,90 0 0,1 210,155 L185,155 A65,65 0 0,0 55,155 Z" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><path data-paintable="true" d="M55,155 A65,65 0 0,1 185,155 L160,155 A40,40 0 0,0 80,155 Z" fill="#F1F5F9" stroke="#334155" stroke-width="4"/><circle data-paintable="true" cx="192" cy="42" r="24" fill="#F1F5F9" stroke="#334155" stroke-width="4"/>' }
+                ]
+            },
+
+            // 10. RÄKNA & SIFFROR (10 räknelekar)
+            {
+                id: 10,
+                title: 'Räkna & Siffror',
+                subtitle: '10 räknelekar 1–10',
+                icon: '🔢',
+                cardBg: 'from-sky-200 to-blue-300',
+                engine: runNumbersGame,
+                subgames: [
+                    { title: 'Räkna fåren', icon: '🐑', mode: 'pick', instruction: 'Hur många får ser du i hagen?', bg: 'from-sky-200 to-lime-300', icon: '🐑', goal: 3, choices: [1, 2, 3, 4] },
+                    { title: 'Siffertåget 1–5', icon: '🚂', mode: 'train', instruction: 'Lägg siffrorna 1, 2, 3, 4 och 5 i ordning!', nums: [1, 2, 3, 4, 5] },
+                    { title: 'Siffertåget 6–10', icon: '🚃', mode: 'train', instruction: 'Lägg siffrorna 6, 7, 8, 9 och 10 i ordning!', nums: [6, 7, 8, 9, 10] },
+                    { title: 'Tänd tårtljusen', icon: '🎂', mode: 'tap', instruction: 'Tänd 4 ljus på födelsedagstårtan!', bg: 'from-pink-200 to-amber-100', offEmoji: '🕯️', onEmoji: '🔥', baseEmoji: '🎂', goal: 4 },
+                    { title: 'Räkna stjärnor', icon: '🌟', mode: 'tap', instruction: 'Tänd 6 stjärnor på natthimlen!', bg: 'from-indigo-900 to-purple-800', offEmoji: '⚪', onEmoji: '🌟', baseEmoji: '🌙', goal: 6 },
+                    { title: 'Fyll fruktkorgen', icon: '🧺', mode: 'tap', instruction: 'Plocka 5 röda äpplen i korgen!', bg: 'from-sky-200 to-emerald-200', offEmoji: '⭕', onEmoji: '🍎', baseEmoji: '🧺', goal: 5 },
+                    { title: 'Nyckelpigans prickar', icon: '🐞', mode: 'pick', instruction: 'Räkna prickarna och tryck på rätt siffra!', bg: 'from-rose-100 to-amber-100', icon: '⚫', goal: 5, choices: [3, 4, 5, 6] },
+                    { title: 'Leksaksaffären', icon: '🧸', mode: 'pick', instruction: 'Hur många nallar sitter på hyllan?', bg: 'from-amber-100 to-orange-200', icon: '🧸', goal: 4, choices: [2, 3, 4, 5] },
+                    { title: 'Fiskar i akvariet', icon: '🐠', mode: 'pick', instruction: 'Räkna fiskarna i vattnet!', bg: 'from-cyan-200 to-blue-400', icon: '🐠', goal: 7, choices: [5, 6, 7, 8] },
+                    { title: 'Ballonger i luften', icon: '🎈', mode: 'tap', instruction: 'Smäll 8 färgglada ballonger!', bg: 'from-sky-300 to-pink-200', offEmoji: '🎈', onEmoji: '💥', baseEmoji: '🤡', goal: 8 }
+                ]
+            },
+
+            // 11. LOGIK, SKUGGOR & MÖNSTER (10 klurigheter)
+            {
+                id: 11,
+                title: 'Logik & Mönster',
+                subtitle: '10 kluriga lekar',
+                icon: '🧠',
+                cardBg: 'from-purple-200 to-purple-300',
+                engine: runLogicGame,
+                subgames: [
+                    { title: 'Skuggor: Djur', icon: '🐈', mode: 'shadow', instruction: 'Hitta rätt skugga till djuren!', pairs: [{ targetEmoji: '🐈', dragEmoji: '🐈', speech: 'Katten!' }, { targetEmoji: '🦖', dragEmoji: '🦖', speech: 'Dinosaurien!' }, { targetEmoji: '🦆', dragEmoji: '🦆', speech: 'Ankan!' }] },
+                    { title: 'Skuggor: Fordon', icon: '🚁', mode: 'shadow', instruction: 'Hitta rätt skugga till fordonen!', pairs: [{ targetEmoji: '🚁', dragEmoji: '🚁', speech: 'Helikoptern!' }, { targetEmoji: '🚂', dragEmoji: '🚂', speech: 'Tåget!' }, { targetEmoji: '⛵', dragEmoji: '⛵', speech: 'Segelbåten!' }] },
+                    { title: 'Skuggor: Leksaker', icon: '👑', mode: 'shadow', instruction: 'Hitta rätt skugga till sakerna!', pairs: [{ targetEmoji: '👑', dragEmoji: '👑', speech: 'Kronan!' }, { targetEmoji: '🎸', dragEmoji: '🎸', speech: 'Gitarren!' }, { targetEmoji: '🧸', dragEmoji: '🧸', speech: 'Nallen!' }] },
+                    { title: 'Vad hör inte hemma? (Mat)', icon: '🧐', mode: 'odd', instruction: 'Vilken sak går INTE att äta?', items: [{ emoji: '🍎', name: 'Äpple', isOdd: false }, { emoji: '🍌', name: 'Banan', isOdd: false }, { emoji: '🍓', name: 'Jordgubbe', isOdd: false }, { emoji: '🚗', name: 'Bilen', isOdd: true }] },
+                    { title: 'Vad hör inte hemma? (Djur)', icon: '🐶', mode: 'odd', instruction: 'Vilken sak är INGET djur?', items: [{ emoji: '🐶', name: 'Hund', isOdd: false }, { emoji: '🐱', name: 'Katt', isOdd: false }, { emoji: '🐰', name: 'Kanin', isOdd: false }, { emoji: '👟', name: 'Skon', isOdd: true }] },
+                    { title: 'Mönstertåget: Färger', icon: '🔴', mode: 'pattern', instruction: 'Vilken färg kommer sist i tåget?', seq: ['🔴', '🟡', '🔴'], answer: '🟡', wrong: ['🟢', '🟣'] },
+                    { title: 'Mönstertåget: Djur', icon: '🐸', mode: 'pattern', instruction: 'Vilket djur ska åka i sista vagnen?', seq: ['🐶', '🐱', '🐶'], answer: '🐱', wrong: ['🍎', '🚗'] },
+                    { title: 'Motsatser', icon: '☀️', mode: 'opposites', instruction: 'Matcha motsatserna med varandra!', pairs: [{ targetEmoji: '☀️', targetLabel: 'Dag', dragEmoji: '🌙', dragLabel: 'Natt', speech: 'Dag och natt!' }, { targetEmoji: '🐘', targetLabel: 'Stor', dragEmoji: '🐁', dragLabel: 'Liten', speech: 'Stor och liten!' }, { targetEmoji: '😊', targetLabel: 'Glad', dragEmoji: '😢', dragLabel: 'Ledsen', speech: 'Glad och ledsen!' }] },
+                    { title: 'Memory (4 kort)', icon: '🃏', mode: 'memory', instruction: 'Hitta de 2 paren som hör ihop!', emojis: ['🐶', '🦊'] },
+                    { title: 'Memory (6 kort)', icon: '🎴', mode: 'memory', instruction: 'Hitta alla 3 paren som hör ihop!', emojis: ['🐼', '🦁', '🦄'] }
+                ]
+            },
+
+            // 12. BAKA & LAGA MAT (10 recept)
+            {
+                id: 12,
+                title: 'Baka & Laga Mat',
+                subtitle: '10 smarriga recept',
+                icon: '🧁',
+                cardBg: 'from-amber-200 to-rose-200',
+                engine: runCookingRecipe,
+                subgames: [
+                    { title: 'Chokladmuffins', icon: '🧁', baseEmoji: '🧁', steps: [{ prompt: 'Häll i choklad!', options: [{ emoji: '🍫', name: 'Choklad' }, { emoji: '🥛', name: 'Mjölk' }] }, { prompt: 'Lägg på grädde!', options: [{ emoji: '🍦', name: 'Grädde' }, { emoji: '🍯', name: 'Honung' }] }, { prompt: 'Toppa med bär!', options: [{ emoji: '🍓', name: 'Jordgubbe' }, { emoji: '🍒', name: 'Körsbär' }] }] },
+                    { title: 'Jordgubbstårta', icon: '🎂', baseEmoji: '🍰', steps: [{ prompt: 'Bred på sylt!', options: [{ emoji: '🍓', name: 'Jordgubbssylt' }, { emoji: '🫐', name: 'Blåbärssylt' }] }, { prompt: 'Vispa grädde!', options: [{ emoji: '🍦', name: 'Grädde' }, { emoji: '🍌', name: 'Banankräm' }] }, { prompt: 'Sätt dit ljus!', options: [{ emoji: '🕯️', name: 'Kalasljus' }, { emoji: '⭐', name: 'Sockerstjärna' }] }] },
+                    { title: 'Pizza med ost', icon: '🍕', baseEmoji: '🫓', steps: [{ prompt: 'Bred på tomatsås!', options: [{ emoji: '🍅', name: 'Tomat' }, { emoji: '🌶️', name: 'Paprika' }] }, { prompt: 'Strö över god ost!', options: [{ emoji: '🧀', name: 'Ost' }, { emoji: '🍄', name: 'Svamp' }] }, { prompt: 'Lägg på grönt!', options: [{ emoji: '🥦', name: 'Broccoli' }, { emoji: '🍍', name: 'Ananas' }] }] },
+                    { title: 'Pannkakor med sylt', icon: '🥞', baseEmoji: '🥞', steps: [{ prompt: 'Välj god sylt!', options: [{ emoji: '🍓', name: 'Jordgubb' }, { emoji: '🫐', name: 'Blåbär' }] }, { prompt: 'Klicka på grädde!', options: [{ emoji: '🍦', name: 'Grädde' }, { emoji: '🍯', name: 'Sirap' }] }] },
+                    { title: 'Mjukglass', icon: '🍦', baseEmoji: '🍦', steps: [{ prompt: 'Välj glassmak!', options: [{ emoji: '🍓', name: 'Jordgubb' }, { emoji: '🍫', name: 'Choklad' }] }, { prompt: 'Välj topping!', options: [{ emoji: '🍒', name: 'Körsbär' }, { emoji: '🍪', name: 'Kexsmulor' }] }] },
+                    { title: 'Fruktspett', icon: '🍢', baseEmoji: '🍢', steps: [{ prompt: 'Trä på första frukten!', options: [{ emoji: '🍓', name: 'Jordgubbe' }, { emoji: '🍇', name: 'Vindruva' }] }, { prompt: 'Trä på nästa frukt!', options: [{ emoji: '🍌', name: 'Banan' }, { emoji: '🍉', name: 'Melon' }] }, { prompt: 'Avsluta med bär!', options: [{ emoji: '🫐', name: 'Blåbär' }, { emoji: '🍒', name: 'Körsbär' }] }] },
+                    { title: 'Kanelbulle', icon: '🥨', baseEmoji: '🥯', steps: [{ prompt: 'Strö på kanel och socker!', options: [{ emoji: '🤎', name: 'Kanel' }, { emoji: '🍯', name: 'Honung' }] }, { prompt: 'Toppa med pärlsocker!', options: [{ emoji: '🤍', name: 'Pärlsocker' }, { emoji: '⭐', name: 'Strössel' }] }] },
+                    { title: 'Våffla med grädde', icon: '🧇', baseEmoji: '🧇', steps: [{ prompt: 'Lägg på hallonsylt!', options: [{ emoji: '🍓', name: 'Hallonsylt' }, { emoji: '🍊', name: 'Marmelad' }] }, { prompt: 'Lägg på en glasskula!', options: [{ emoji: '🍨', name: 'Vaniljglass' }, { emoji: '🍌', name: 'Banan' }] }] },
+                    { title: 'Smoothie i mixer', icon: '🥤', baseEmoji: '🥤', steps: [{ prompt: 'Häll i mjölk eller yoghurt!', options: [{ emoji: '🥛', name: 'Mjölk' }, { emoji: '🥥', name: 'Kokosmjölk' }] }, { prompt: 'Mixa ner frukt!', options: [{ emoji: '🍓', name: 'Jordgubbar' }, { emoji: '🥭', name: 'Mango' }] }] },
+                    { title: 'Pepparkaka', icon: '🍪', baseEmoji: '🍪', steps: [{ prompt: 'Rita med kristyr!', options: [{ emoji: '🤍', name: 'Vit kristyr' }, { emoji: '💗', name: 'Rosa kristyr' }] }, { prompt: 'Sätt dit en nonstop!', options: [{ emoji: '🔴', name: 'Röd godis' }, { emoji: '🟡', name: 'Gul godis' }] }] }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * MENY-RENDERING (Startskärm -> Underspelsväljare 1–10 -> Spel)
+         * ============================================================================
+         */
+        function renderMainGamesGrid() {
+            const grid = document.getElementById('main-games-grid');
+            grid.innerHTML = '';
+
+            MAIN_GAMES.forEach(game => {
+                const doneCount = getGameCompletedCount(game.id);
+                const card = document.createElement('button');
+                card.className = `bimi-card relative flex flex-col items-center justify-between bg-gradient-to-b ${game.cardBg} rounded-[1.8rem] p-3 sm:p-4 border-4 border-white`;
+                card.innerHTML = `
+                    <div class="w-full flex items-center justify-between">
+                        <span class="bg-white/90 text-slate-800 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">#${game.id}</span>
+                        <span class="bg-amber-300/95 text-amber-950 text-xs font-bold px-2 py-0.5 rounded-full shadow-sm">⭐ ${doneCount}/10</span>
+                    </div>
+                    <div class="w-15 h-15 sm:w-18 sm:h-18 bg-white/85 rounded-2xl flex items-center justify-center text-4xl sm:text-5xl my-1.5 shadow-inner pointer-events-none">
+                        ${game.icon}
+                    </div>
+                    <div class="text-center pointer-events-none">
+                        <div class="text-sm sm:text-base font-bold text-slate-900 leading-tight">${game.title}</div>
+                        <div class="text-[11px] sm:text-xs font-semibold text-slate-700 mt-0.5">${game.subtitle}</div>
+                    </div>
+                `;
+                card.onclick = () => openSubmenu(game);
+                grid.appendChild(card);
+            });
+        }
+
+        function openSubmenu(game) {
+            audio.unlock();
+            audio.playPop(580);
+            roundToken++;
+            currentMainGame = game;
+
+            document.getElementById('reward-modal').classList.add('hidden');
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-submenu').classList.remove('hidden');
+
+            document.getElementById('start-brand-badge').classList.add('hidden');
+            const lockWrap = document.getElementById('home-lock-wrapper');
+            lockWrap.classList.remove('hidden');
+            lockWrap.classList.add('flex');
+
+            document.getElementById('back-to-levels-btn').classList.add('hidden');
+            document.getElementById('back-to-levels-btn').classList.remove('flex');
+
+            const gameBadge = document.getElementById('active-game-badge');
+            gameBadge.classList.remove('hidden');
+            gameBadge.classList.add('flex');
+            document.getElementById('active-game-num').textContent = `${getGameCompletedCount(game.id)}/10`;
+            document.getElementById('active-game-title').textContent = game.title;
+
+            document.getElementById('submenu-icon').textContent = game.icon;
+            document.getElementById('submenu-title').textContent = game.title;
+            document.getElementById('submenu-subtitle').textContent = `${game.subtitle} – välj en lek!`;
+            document.getElementById('submenu-progress').textContent = `${getGameCompletedCount(game.id)} / 10`;
+
+            audio.speak(`${game.title}! Välj en av de tio lekarna!`);
+
+            const grid = document.getElementById('subgames-grid');
+            grid.innerHTML = '';
+
+            game.subgames.forEach((sub, idx) => {
+                const done = isSubgameCompleted(game.id, idx);
+                const btn = document.createElement('button');
+                btn.className = `bimi-card relative flex flex-col items-center justify-between rounded-[1.7rem] p-3 border-4 ${
+                    done ? 'bg-gradient-to-b from-amber-100 to-yellow-200 border-amber-400' : 'bg-white/95 border-sky-200'
+                }`;
+                btn.innerHTML = `
+                    <div class="w-full flex items-center justify-between">
+                        <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-900 font-bold text-xs flex items-center justify-center">${idx + 1}</span>
+                        <span class="text-xl">${done ? '⭐' : '☆'}</span>
+                    </div>
+                    <div class="text-4xl sm:text-5xl my-1 pointer-events-none">${sub.icon}</div>
+                    <span class="text-xs sm:text-sm font-bold text-slate-800 text-center leading-tight pointer-events-none">${sub.title}</span>
+                `;
+                btn.onclick = () => launchSubgame(game, idx);
+                grid.appendChild(btn);
+            });
+        }
+
+        function openSubmenuForCurrentGame() {
+            if (currentMainGame) {
+                openSubmenu(currentMainGame);
+            } else {
+                returnToHomeMenu();
+            }
+        }
+
+        function launchSubgame(game, subIndex) {
+            audio.unlock();
+            audio.playPop(620);
+            roundToken++;
+            currentMainGame = game;
+            currentSubIndex = subIndex;
+            const sub = game.subgames[subIndex];
+
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-submenu').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            const backLevelsBtn = document.getElementById('back-to-levels-btn');
+            backLevelsBtn.classList.remove('hidden');
+            backLevelsBtn.classList.add('flex');
+
+            const gameBadge = document.getElementById('active-game-badge');
+            gameBadge.classList.remove('hidden');
+            gameBadge.classList.add('flex');
+            document.getElementById('active-game-num').textContent = `${subIndex + 1}/10`;
+            document.getElementById('active-game-title').textContent = sub.title;
+
+            const stage = document.getElementById('game-stage');
+            stage.innerHTML = '';
+            game.engine(stage, sub);
+        }
+
+        function returnToHomeMenu() {
+            roundToken++;
+            currentMainGame = null;
+            document.getElementById('reward-modal').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-submenu').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+
+            document.getElementById('home-lock-wrapper').classList.add('hidden');
+            document.getElementById('home-lock-wrapper').classList.remove('flex');
+            document.getElementById('back-to-levels-btn').classList.add('hidden');
+            document.getElementById('back-to-levels-btn').classList.remove('flex');
+            document.getElementById('active-game-badge').classList.add('hidden');
+            document.getElementById('active-game-badge').classList.remove('flex');
+            document.getElementById('start-brand-badge').classList.remove('hidden');
+
+            renderMainGamesGrid();
+        }
+
+        function greetFromMascot() {
+            audio.unlock();
+            audio.playPop(580);
+            const lines = [
+                'Hej! Välj ett spel – varje spel har 10 roliga lekar inuti! 👋',
+                'Vad kul att vi leker tillsammans! Samla alla 120 stjärnor! 🐻',
+                'Tryck på ett spel för att se alla 10 banor och låtar! ⭐'
+            ];
+            const msg = lines[Math.floor(Math.random() * lines.length)];
+            document.getElementById('mascot-speech-text').textContent = msg;
+            audio.speak(msg);
+        }
+
+        // Ljud av/på
+        document.getElementById('audio-toggle-btn').addEventListener('click', (e) => {
+            audio.unlock();
+            const isMuted = audio.toggleMute();
+            e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+            e.currentTarget.classList.toggle('border-slate-300', isMuted);
+            e.currentTarget.classList.toggle('border-sky-400', !isMuted);
+            if (!isMuted) audio.playPop(600);
+        });
+
+        // Föräldralås (Håll inne 1,2 sekunder för att gå tillbaka till startskärmen)
+        const lockBtn = document.getElementById('home-lock-btn');
+        const lockCircle = document.getElementById('lock-ring-progress');
+        const lockHint = document.getElementById('lock-hint-badge');
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 26;
+        const LOCK_HOLD_MS = 1200;
+        let lockAnimFrame = null;
+        let lockStartTime = 0;
+
+        function tickLockHold() {
+            const elapsed = Date.now() - lockStartTime;
+            const ratio = Math.min(elapsed / LOCK_HOLD_MS, 1);
+            lockCircle.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+
+            if (ratio >= 1) {
+                stopLockHold();
+                audio.playPop(440);
+                returnToHomeMenu();
+            } else {
+                lockAnimFrame = requestAnimationFrame(tickLockHold);
+            }
+        }
+
+        function beginLockHold(e) {
+            e.preventDefault();
+            audio.unlock();
+            lockStartTime = Date.now();
+            lockHint.textContent = 'Håll kvar...';
+            lockHint.classList.add('bg-amber-200');
+            lockAnimFrame = requestAnimationFrame(tickLockHold);
+        }
+
+        function stopLockHold() {
+            if (lockAnimFrame) {
+                cancelAnimationFrame(lockAnimFrame);
+                lockAnimFrame = null;
+            }
+            lockCircle.style.strokeDashoffset = RING_CIRCUMFERENCE;
+            lockHint.textContent = 'Håll inne 🔒';
+            lockHint.classList.remove('bg-amber-200');
+        }
+
+        lockBtn.addEventListener('pointerdown', beginLockHold);
+        lockBtn.addEventListener('pointerup', stopLockHold);
+        lockBtn.addEventListener('pointerleave', stopLockHold);
+        lockBtn.addEventListener('pointercancel', stopLockHold);
+
+        // Initiera appen
+        loadProgress();
+        renderMainGamesGrid();
+    </script>
+</body>
+</html>
